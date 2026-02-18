@@ -1,0 +1,4 @@
+---
+[[🏠 Home](https://claude.ai/chat/Home)](Home) · [[🚀 Install](https://claude.ai/chat/Installation)](Installation) · [[📟 CLI](https://claude.ai/chat/CLI-Reference)](CLI-Reference) · [[🖥️ TUI](https://claude.ai/chat/TUI-Guide)](TUI-Guide) · [[📦 Upload Package](https://claude.ai/chat/How-to-Upload-a-Package)](How-to-Upload-a-Package) · [[🐛 Issues](https://github.com/djunekz/termux-app-store/issues)](https://github.com/djunekz/termux-app-store/issues) · [[❤️ Sponsor](https://saweria.co/redHh)](https://saweria.co/redHh)
+
+© 2026 [[Termux App Store](https://github.com/djunekz/termux-app-store)](https://github.com/djunekz/termux-app-store) · Maintained by [[@djunekz](https://github.com/djunekz)](https://github.com/djunekz) · [[MIT License](https://github.com/djunekz/termux-app-store/blob/master/LICENSE)](https://github.com/djunekz/termux-app-store/blob/master/LICENSE)
