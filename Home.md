@@ -59,7 +59,7 @@ Selamat datang di Wiki resmi **Termux App Store** — package manager offline-fi
 
 ```bash
 # Install
-curl -fsSL https://raw.githubusercontent.com/djunekz/termux-app-store/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/djunekz/termux-app-store/master/install.sh | bash
 
 # Jalankan TUI
 termux-app-store
