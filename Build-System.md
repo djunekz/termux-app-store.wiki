@@ -1,96 +1,94 @@
-# 🔨 Build System
+# Build System
 
-Penjelasan cara kerja `build-package.sh` — mesin build utama Termux App Store.
-
----
-
-## Peran build-package.sh
-
-`build-package.sh` adalah script yang dipanggil saat kamu menjalankan `termux-app-store install`. Script ini yang melakukan pekerjaan berat: download, verifikasi, dan install.
+How `build-package.sh` works — the core build engine of Termux App Store.
 
 ---
 
-## Alur Eksekusi
+## Role of build-package.sh
+
+`build-package.sh` is invoked when you run `termux-app-store install`. It handles downloading, verifying, and installing a package.
+
+It is also used internally by the TUI and CLI.
+
+---
+
+## Manual Usage
 
 ```bash
-build-package.sh packages/baxter/build.sh
-```
-
-```
-1. Load build.sh → baca semua TERMUX_PKG_* variables
-        ↓
-2. Tampilkan info build (nama, versi, arch, prefix)
-        ↓
-3. Resolve dependencies
-   → Untuk setiap item di TERMUX_PKG_DEPENDS:
-     → apt-get install -y <dep>
-        ↓
-4. Download source
-   → curl -L TERMUX_PKG_SRCURL → /tmp/source.tar.gz
-        ↓
-5. Verifikasi SHA256
-   → sha256sum /tmp/source.tar.gz == TERMUX_PKG_SHA256?
-   → Tidak cocok → abort dengan error
-        ↓
-6. Extract source
-   → tar -xf /tmp/source.tar.gz
-        ↓
-7. Build & Install
-   → Jalankan termux_step_make_install() jika ada
-   → Atau default install behavior
-        ↓
-8. Cleanup
-   → Hapus file temporary
-        ↓
-9. Verifikasi post-install
-   → Cek binary/tool berhasil terinstall
-        ↓
-10. Done ✓
+./build-package.sh <package-name>
+./build-package.sh mr-holmes
 ```
 
 ---
 
-## Output Build
+## Execution Flow
 
 ```
-[*] Installing baxter v1.2.4...
-======================================================================
-                      Termux App Store Builder
-                github.com/djunekz/termux-app-store
-======================================================================
-  :: System & Architecture
-----------------------------------------------------------------------
-    Package :   baxter
-    Version :   1.2.4
-    Arch    :   aarch64
-    Prefix  :   /data/data/com.termux/files/usr
-  :: Dependencies
-----------------------------------------------------------------------
-  [  OK  ]  nodejs — already installed
-  [  OK  ]  python — already installed
-  :: Download
-----------------------------------------------------------------------
-  [  OK  ]  Downloaded 2.4MB
-  [  OK  ]  SHA256 verified
-  :: Build
-----------------------------------------------------------------------
-  [  OK  ]  Build complete
-  [  OK  ]  baxter v1.2.4 installed!
-======================================================================
+1. Load build.sh
+   Read all TERMUX_PKG_* variables
+        |
+2. Display build info
+   Package, version, arch, prefix
+        |
+3. Resolve and install dependencies
+   For each item in TERMUX_PKG_DEPENDS:
+     apt-get install -y <dep>
+        |
+4. Create build environment
+   Set up working directories
+        |
+5. Download source
+   curl -L TERMUX_PKG_SRCURL -> source.tar.gz
+        |
+6. Verify SHA256
+   sha256sum source.tar.gz == TERMUX_PKG_SHA256?
+   Mismatch -> abort with error
+        |
+7. Extract source
+   tar -xf source.tar.gz
+        |
+8. Build and install
+   Run termux_step_make_install() if defined
+   Otherwise use default install behavior
+        |
+9. Auto-generate __init__.py
+   For Python packages: creates __init__.py in
+   subfolders that have .py files but no __init__.py
+        |
+10. Run installer script (if present)
+    Detects and runs install_Termux.sh, install.sh, etc.
+        |
+11. Package as .deb
+    Generate control file, run dpkg-deb
+        |
+12. Install .deb
+    dpkg -i package.deb
+    Hold package from pkg upgrade overwrite
+        |
+13. Verify installation
+    Check binary is present in PATH
+        |
+14. Done
 ```
 
 ---
 
-## Mengapa apt-get bukan apt?
+## Output Structure
 
-`build-package.sh` menggunakan `apt-get` (bukan `apt`) karena:
-- `apt` menampilkan warning saat dipakai dalam script
-- `apt-get` dirancang untuk penggunaan non-interaktif dan scripting
-- Output lebih bersih, tidak ada warning tambahan
+| Path | Description |
+|---|---|
+| `build/<package>/` | Working directory for the build |
+| `output/<package>.deb` | Generated .deb package |
 
 ---
 
-## Lihat Juga
+## Why apt-get Instead of apt?
+
+`build-package.sh` uses `apt-get` rather than `apt` because `apt` is designed for interactive use and prints a warning when called from scripts. `apt-get` is designed for non-interactive and scripted use, producing cleaner output.
+
+---
+
+## See Also
 
 - [Architecture Overview](Architecture-Overview)
 - [Package Structure](Package-Structure)

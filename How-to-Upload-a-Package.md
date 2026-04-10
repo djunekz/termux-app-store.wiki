@@ -1,225 +1,188 @@
-# 📤 How to Upload a Package
+# How to Upload a Package
 
-Panduan lengkap cara menambahkan tool kamu ke Termux App Store.
-
----
-
-## Mengapa Upload ke Termux App Store?
-
-- 🌍 Tool kamu bisa diinstall oleh semua pengguna Termux
-- 🔄 Update semudah mengubah `version` dan `sha256` di `build.sh`
-- 🔍 Mudah ditemukan lewat search di TUI/CLI
-- 🤝 Berkontribusi ke komunitas Termux
+Step-by-step guide to adding your tool to Termux App Store.
 
 ---
 
-## Alur Upload (Overview)
+## Why Upload?
+
+- Your tool becomes installable by all Termux users
+- Updates require only changing `VERSION` and `SHA256` in `build.sh`
+- Your tool appears in the TUI with automatic status badges
+- Contributions are reviewed and improve the community ecosystem
+
+---
+
+## Overview
 
 ```
-1. Fork repo  →  2. Buat folder package  →  3. Tulis build.sh
-       ↓
-4. Validasi  →  5. Commit & Push  →  6. Buat Pull Request
-       ↓
-7. Review oleh maintainer  →  8. Merge  →  9. Package live!
+Fork repo -> Create package folder -> Write build.sh
+     |
+Validate -> Commit and push -> Open Pull Request
+     |
+Review -> Merge -> Package is live
 ```
 
 ---
 
-## Step 1 — Fork Repository
+## Step 1 — Fork the Repository
 
-Kunjungi [github.com/djunekz/termux-app-store](https://github.com/djunekz/termux-app-store) lalu klik **Fork**.
+Visit [github.com/djunekz/termux-app-store](https://github.com/djunekz/termux-app-store) and click Fork.
 
 ```bash
-# Clone fork kamu
-git clone https://github.com/USERNAME-KAMU/termux-app-store.git
+git clone https://github.com/YOUR-USERNAME/termux-app-store
 cd termux-app-store
 ```
 
 ---
 
-## Step 2 — Buat Branch Baru
+## Step 2 — Create a New Branch
 
 ```bash
-git checkout -b add-package-nama-tool
+git checkout -b add-my-tool
 ```
 
 ---
 
-## Step 3 — Buat Folder Package
+## Step 3 — Create the Package Folder
 
 ```bash
-mkdir -p packages/nama-tool
+mkdir -p packages/my-tool
 ```
 
-Aturan nama folder:
-- Huruf kecil semua
-- Gunakan tanda hubung `-` bukan underscore `_`
-- Tidak boleh spasi
-- Contoh: `my-awesome-tool`, `baxter`, `zora-scanner`
+Naming rules:
+- All lowercase
+- Use hyphens `-`, not underscores
+- No spaces
+- Must not start with a digit
+- Must be unique in the `packages/` folder
 
 ---
 
-## Step 4 — Buat file `build.sh`
+## Step 4 — Generate or Write build.sh
+
+**Option A — Auto-generate (recommended)**
 
 ```bash
-# Cara 1: Generate template otomatis
-./termux-build template nama-tool
-
-# Cara 2: Copy dari template manual
-cp template/build.sh packages/nama-tool/build.sh
+./termux-build init https://github.com/user/my-tool
 ```
 
-Edit `packages/nama-tool/build.sh`:
+This detects everything and writes `build.sh` automatically.
+
+**Option B — Generate template**
 
 ```bash
-TERMUX_PKG_HOMEPAGE="https://github.com/kamu/nama-tool"
-TERMUX_PKG_DESCRIPTION="Deskripsi singkat tool kamu (maks 80 karakter)"
+./termux-build create my-tool
+nano packages/my-tool/build.sh
+```
+
+**Option C — Copy template manually**
+
+```bash
+cp template/build.sh packages/my-tool/build.sh
+nano packages/my-tool/build.sh
+```
+
+Fill in all required fields:
+
+```bash
+TERMUX_PKG_HOMEPAGE=https://github.com/user/my-tool
+TERMUX_PKG_DESCRIPTION="Short description of my tool"
 TERMUX_PKG_LICENSE="MIT"
-TERMUX_PKG_MAINTAINER="@github-username-kamu"
-TERMUX_PKG_VERSION="1.0.0"
-TERMUX_PKG_SRCURL="https://github.com/kamu/nama-tool/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256="<sha256-hash-file-source>"
-TERMUX_PKG_DEPENDS=""   # isi jika butuh dependency
+TERMUX_PKG_MAINTAINER="@your-github-username"
+TERMUX_PKG_VERSION=1.0.0
+TERMUX_PKG_SRCURL=https://github.com/user/my-tool/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz
+TERMUX_PKG_SHA256=<sha256-hash>
 ```
 
 ---
 
-## Step 5 — Dapatkan SHA256
+## Step 5 — Get the SHA256
 
 ```bash
-# Download source dulu
-curl -L "https://github.com/kamu/nama-tool/archive/refs/tags/v1.0.0.tar.gz" -o source.tar.gz
-
-# Ambil SHA256
+curl -L "https://github.com/user/my-tool/archive/refs/tags/v1.0.0.tar.gz" -o source.tar.gz
 sha256sum source.tar.gz
-
-# Output: abc123def456...  source.tar.gz
-# Copy hash tersebut ke TERMUX_PKG_SHA256
 ```
+
+Copy the hash into `TERMUX_PKG_SHA256`.
 
 ---
 
-## Step 6 — Validasi Package
+## Step 6 — Validate
 
-**Wajib** sebelum membuat PR:
+All three checks must pass before submitting:
 
 ```bash
-# Lint package kamu
-./termux-build lint packages/nama-tool
-
-# Cek kesiapan PR
-./termux-build check-pr nama-tool
-
-# Lihat saran perbaikan
-./termux-build suggest nama-tool
+./termux-build lint packages/my-tool
+./termux-build check-pr my-tool
+./termux-build suggest my-tool
 ```
-
-Semua check harus **PASS** sebelum lanjut.
 
 ---
 
-## Step 7 — Commit & Push
+## Step 7 — Commit and Push
 
 ```bash
-git add packages/nama-tool/
-git commit -m "feat: add nama-tool v1.0.0
-
-- Short description of the tool
-- Maintainer: @github-username"
-
-git push origin add-package-nama-tool
+git add packages/my-tool/
+git commit -m "pkg: add my-tool v1.0.0"
+git push origin add-my-tool
 ```
 
 ---
 
-## Step 8 — Buat Pull Request
+## Step 8 — Open a Pull Request
 
-1. Buka repo fork kamu di GitHub
-2. Klik **Compare & pull request**
-3. Isi judul: `feat: add nama-tool v1.0.0`
-4. Isi deskripsi sesuai template PR yang tersedia
-5. Submit PR
-
-**Template deskripsi PR:**
-```markdown
-## Package Information
-- **Name:** nama-tool
-- **Version:** 1.0.0
-- **License:** MIT
-- **Homepage:** https://github.com/kamu/nama-tool
-
-## Checklist
-- [ ] build.sh mengisi semua field wajib
-- [ ] SHA256 sudah diverifikasi
-- [ ] ./termux-build lint PASS
-- [ ] ./termux-build check-pr PASS
-- [ ] Sudah test install secara lokal
-- [ ] Nama package lowercase dengan tanda hubung
-```
+1. Open your fork on GitHub
+2. Click **Compare & pull request**
+3. Title: `pkg: add my-tool v1.0.0`
+4. Fill in the PR description:
+   - What the tool does
+   - Upstream source URL
+   - How to test
 
 ---
 
 ## Step 9 — Review Process
 
-Setelah PR dibuat:
-
-1. **CI otomatis** akan menjalankan `./termux-build check-pr`
-2. **Maintainer** akan mereview dalam beberapa hari
-3. Jika ada revisi, kamu akan diminta untuk memperbaiki
-4. Setelah approved → **Merge** → package kamu **live**!
+1. CI runs `./termux-build check-pr` automatically
+2. A maintainer reviews within a few days
+3. Address any requested changes, then push again
+4. After approval — merge — your package is live
 
 ---
 
-## Update Versi Package
+## Updating a Package
 
-Ketika tool kamu rilis versi baru:
+When a new version is released:
 
 ```bash
-# 1. Buat branch baru
-git checkout -b update-nama-tool-v1.1.0
+git checkout -b update-my-tool-v1.1.0
+nano packages/my-tool/build.sh
+# Change TERMUX_PKG_VERSION and TERMUX_PKG_SHA256
 
-# 2. Edit build.sh — ubah VERSION dan SHA256
-nano packages/nama-tool/build.sh
-
-# 3. Update field:
-# TERMUX_PKG_VERSION="1.1.0"
-# TERMUX_PKG_SHA256="hash-baru"
-
-# 4. Validasi
-./termux-build lint packages/nama-tool
-
-# 5. Commit & PR
-git add packages/nama-tool/build.sh
-git commit -m "update: nama-tool v1.0.0 → v1.1.0"
-git push origin update-nama-tool-v1.1.0
+./termux-build lint packages/my-tool
+git add packages/my-tool/build.sh
+git commit -m "pkg: my-tool v1.0.0 -> v1.1.0"
+git push origin update-my-tool-v1.1.0
 ```
 
 ---
 
-## Yang TIDAK Boleh di Package
+## What Is Not Allowed
 
-| Larangan | Alasan |
+| Prohibited | Reason |
 |---|---|
-| Malware / backdoor | Keamanan pengguna |
-| Duplicate package (sudah ada di Termux official) | Confusing |
-| Binary pre-compiled di folder packages | Must be source-based |
-| Package tanpa SHA256 | Keamanan |
-| Tool yang melanggar hukum | Kebijakan komunitas |
+| Malware or backdoors | User safety |
+| Pre-compiled binaries in `packages/` | Must be source-based |
+| Missing `TERMUX_PKG_SHA256` | Security |
+| Hardcoded paths outside `$PREFIX` | Portability |
+| Tools that violate laws | Community policy |
 
 ---
 
-## Tips
+## See Also
 
-- **Uji lokal dulu** sebelum PR: `termux-app-store install ./packages/nama-tool`
-- **SHA256 harus akurat** — kalau salah, instalasi akan gagal
-- **Deskripsikan dengan jelas** — bantu pengguna memahami kegunaan tool
-- **Selalu test di Termux nyata**, bukan hanya di emulator
-
----
-
-## Lihat Juga
-
-- [Package Structure](Package-Structure) — aturan struktur package
-- [Build Script Reference](Build-Script-Reference) — semua variabel build.sh
-- [termux-build Tool](termux-build-Tool) — cara pakai validator
-- [Contributing Guide](Contributing-Guide) — panduan kontribusi lengkap
+- [Package Structure](Package-Structure)
+- [Build Script Reference](Build-Script-Reference)
+- [termux-build Tool](termux-build-Tool)
+- [Contributing Guide](Contributing-Guide)

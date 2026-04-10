@@ -1,31 +1,31 @@
-# 🔧 Troubleshooting
+# Troubleshooting
 
-Solusi untuk masalah umum yang sering ditemui saat menggunakan Termux App Store.
+Solutions to common problems when using Termux App Store.
 
 ---
 
-## Masalah Instalasi
+## Installation Issues
 
-### ❌ `command not found: termux-app-store`
+### `command not found: termux-app-store`
 
-**Penyebab:** TAS belum ada di PATH.
+The binary is not in PATH.
 
-**Solusi:**
 ```bash
-# Cek apakah binary ada
+# Check if the binary exists
 ls $PREFIX/bin/termux-app-store
 
-# Jika tidak ada, jalankan installer ulang
+# If missing, reinstall
+pip install termux-app-store
+# or
 curl -fsSL https://raw.githubusercontent.com/djunekz/termux-app-store/main/install.sh | bash
 
-# Atau tambahkan PATH manual
-echo 'export PATH="$HOME/termux-app-store:$PATH"' >> ~/.bashrc
-source ~/.bashrc
+# Reload PATH
+hash -r
 ```
 
 ---
 
-### ❌ `curl: command not found`
+### `curl: command not found`
 
 ```bash
 apt-get install curl
@@ -33,230 +33,193 @@ apt-get install curl
 
 ---
 
-### ❌ `python: command not found`
+### `python: command not found`
 
 ```bash
 apt-get install python
-# atau
-apt-get install python3
 ```
 
 ---
 
-### ❌ Error saat `pip install`
+### Error during `pip install`
 
 ```bash
-# Pastikan pip up to date
 pip install --upgrade pip
-
-# Install dengan flag yang diperlukan
 pip install textual --break-system-packages
 ```
 
 ---
 
-## Masalah Saat Install Package
+## Package Install Issues
 
-### ❌ `SHA256 mismatch — aborting`
+### `SHA256 mismatch — aborting`
 
-**Penyebab:** File yang didownload rusak atau SHA256 di `build.sh` salah.
+The downloaded file is corrupted or the hash in `build.sh` is wrong.
 
-**Solusi:**
 ```bash
-# Download ulang secara manual
 curl -L <TERMUX_PKG_SRCURL> -o source.tar.gz
-
-# Verifikasi SHA256
 sha256sum source.tar.gz
-
-# Bandingkan dengan nilai di build.sh
-# Jika beda → laporkan sebagai issue di GitHub
+# Compare with the value in build.sh
+# If different, report as a GitHub issue
 ```
 
 ---
 
-### ❌ `apt does not have a stable CLI interface`
+### `apt does not have a stable CLI interface`
 
-**Penyebab:** Script menggunakan `apt` bukan `apt-get` di dalam script.
-
-**Solusi:** Warning ini **tidak berbahaya**, instalasi tetap berjalan. Tapi jika ingin menghilangkannya, ini masalah di `build-package.sh` yang bisa dilaporkan sebagai issue.
+This warning is harmless — the install continues normally. It occurs when `apt` is called from a script. The fix is to use `apt-get` instead, which `build-package.sh` already does.
 
 ---
 
-### ❌ `E: Unable to locate package <nama>`
+### `E: Unable to locate package <name>`
 
-**Penyebab:** Package dependency tidak tersedia di repository Termux kamu.
-
-**Solusi:**
 ```bash
-# Update repository dulu
 apt-get update
-
-# Coba install manual
-apt-get install <nama-package>
-
-# Jika tidak ada, package memiliki badge UNSUPPORTED
-# Berarti tidak kompatibel dengan Termux kamu
+apt-get install <package-name>
 ```
+
+If the package still cannot be found, it may not exist in the Termux repository. The package will be marked `UNSUPPORTED` in TAS.
 
 ---
 
-### ❌ `Permission denied`
+### `Permission denied`
 
 ```bash
-# Perbaiki permission
 chmod +x $PREFIX/bin/termux-app-store
-
-# Atau untuk build-package.sh
 chmod +x build-package.sh
 ```
 
 ---
 
-## Masalah TUI
+### `ModuleNotFoundError: No module named 'libs.xxx'`
 
-### ❌ TUI tidak tampil / blank screen
+A Python package uses local subdirectories as modules but is missing `__init__.py` files. The build engine now handles this automatically by scanning all subdirectories and creating empty `__init__.py` files where needed.
 
-**Penyebab 1:** Textual belum terinstall.
+If you encounter this in a manually installed package:
+
+```bash
+find /data/data/com.termux/files/usr/lib/<package> -type d | while read d; do
+    ls "$d"/*.py &>/dev/null && touch "$d/__init__.py"
+done
+```
+
+---
+
+### `KeyError: 'Settings'` or similar config errors
+
+Some tools require running their own installer to generate configuration files. The build engine detects `install_Termux.sh`, `install.sh`, and similar scripts and runs them after copying files.
+
+If you installed a package manually and encounter this, try running the installer script from the package directory:
+
+```bash
+cd /data/data/com.termux/files/usr/lib/<package>
+bash install_Termux.sh 2>/dev/null || bash install.sh 2>/dev/null
+```
+
+---
+
+## TUI Issues
+
+### TUI does not display or shows a blank screen
+
+Cause 1 — Textual not installed:
 ```bash
 pip install textual
 ```
 
-**Penyebab 2:** Terminal tidak kompatibel.
+Cause 2 — Terminal too small. Increase font size or reduce zoom in Termux.
+
+Cause 3 — Incompatible terminal. Use the CLI as an alternative:
 ```bash
-# Coba dengan terminal emulator lain
-# atau gunakan mode CLI saja:
 termux-app-store list
 ```
 
-**Penyebab 3:** Ukuran terminal terlalu kecil.
-- Perbesar ukuran font atau perkecil zoom di Termux
-
 ---
 
-### ❌ Warna/karakter aneh di terminal
+### Strange characters or missing colors
 
 ```bash
-# Set TERM environment
 export TERM=xterm-256color
 echo 'export TERM=xterm-256color' >> ~/.bashrc
 ```
 
 ---
 
-### ❌ Touch screen tidak responsif di TUI
+### Touch screen not responsive
 
-- Pastikan menggunakan Termux versi terbaru dari **F-Droid**
-- Coba swipe lebih lambat
-- Gunakan CLI sebagai alternatif
+- Use the latest Termux from F-Droid
+- Try slower swipe gestures
+- Use the CLI as an alternative
 
 ---
 
-## Masalah Package List
+## Package List Issues
 
-### ❌ `packages/ folder not found`
+### `packages/ folder not found`
 
-**Penyebab:** Termux App Store tidak menemukan folder packages.
-
-**Solusi:**
 ```bash
-# Cek lokasi instalasi
 find $HOME -name "packages" -type d 2>/dev/null | grep termux-app-store
-
-# Install ulang
-curl -fsSL https://raw.githubusercontent.com/djunekz/termux-app-store/main/install.sh | bash
+# Then reinstall if needed
+pip install termux-app-store
 ```
 
 ---
 
-### ❌ Daftar package kosong
+### Package list is empty
 
 ```bash
-# Update index
 termux-app-store update
-
-# Cek koneksi internet
 curl -I https://github.com
-
-# Atau clone ulang packages
-git -C ~/termux-app-store pull
 ```
 
 ---
 
-### ❌ Badge status tidak akurat
+## termux-build Issues
 
-```bash
-# Refresh cache
-termux-app-store update
-
-# Force refresh di TUI
-# Tekan F5 atau r di dalam TUI
-```
-
----
-
-## Masalah `termux-build`
-
-### ❌ `./termux-build: Permission denied`
+### `./termux-build: Permission denied`
 
 ```bash
 chmod +x termux-build
-./termux-build lint nama-package
 ```
 
 ---
 
-### ❌ `lint` gagal karena SRCURL tidak reachable
+### `lint` fails because SRCURL is unreachable
 
-**Jika sedang offline:**
-```bash
-# Gunakan flag offline (jika tersedia)
-./termux-build lint --offline nama-package
-```
-
-**Jika URL memang salah:** Perbaiki `TERMUX_PKG_SRCURL` di `build.sh`.
+If you are offline, check the URL manually when you have a connection. If the URL is wrong, fix `TERMUX_PKG_SRCURL` in `build.sh`.
 
 ---
 
-## Reset & Reinstall
+## Clean Reinstall
 
-Jika semua solusi di atas tidak berhasil, coba reinstall bersih:
+If nothing else works:
 
 ```bash
-# Uninstall
-bash uninstall.sh
-# atau
+pip uninstall termux-app-store
+# or
 ./tasctl uninstall
 
-# Bersihkan sisa file
-rm -rf ~/termux-app-store
+rm -rf $HOME/termux-app-store
 rm -f $PREFIX/bin/termux-app-store
 
-# Install ulang
-curl -fsSL https://raw.githubusercontent.com/djunekz/termux-app-store/main/install.sh | bash
+pip install termux-app-store
 ```
 
 ---
 
-## Melaporkan Bug
+## Reporting a Bug
 
-Jika masalah belum terselesaikan:
+Before opening an issue:
 
-1. Jalankan `./termux-build doctor` dan copy outputnya
-2. Buka [GitHub Issues](https://github.com/djunekz/termux-app-store/issues)
-3. Klik **New Issue** → pilih template **Bug Report**
-4. Isi informasi:
-   - Versi TAS: `termux-app-store version`
-   - Versi Termux: `termux-info`
-   - Arsitektur: `uname -m`
-   - Pesan error lengkap
-   - Langkah untuk mereproduksi
+1. Run `tasctl doctor` and copy the output
+2. Open [GitHub Issues](https://github.com/djunekz/termux-app-store/issues)
+3. Use the **Bug Report** template
+4. Include: TAS version (`termux-app-store version`), Termux info (`termux-info`), architecture (`uname -m`), full error message, and steps to reproduce
 
 ---
 
-## Lihat Juga
+## See Also
 
-- [FAQ](FAQ) — pertanyaan umum
-- [Installation](Installation) — panduan instalasi ulang
-- [GitHub Issues](https://github.com/djunekz/termux-app-store/issues) — laporkan bug
+- [FAQ](FAQ)
+- [Installation](Installation)
+- [GitHub Issues](https://github.com/djunekz/termux-app-store/issues)

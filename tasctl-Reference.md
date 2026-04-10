@@ -1,91 +1,117 @@
-# ⚙️ tasctl Reference
+# tasctl Reference
 
-Panduan lengkap `tasctl` — tool untuk mengelola instalasi Termux App Store itu sendiri.
-
----
-
-## Apa itu tasctl?
-
-`tasctl` adalah CLI tool untuk mengelola **Termux App Store** sebagai aplikasi — bukan package di dalamnya. Digunakan untuk install, update, dan uninstall TAS sendiri.
-
-> Bedakan: `termux-app-store` untuk mengelola package, `tasctl` untuk mengelola TAS itu sendiri.
+Complete guide to `tasctl` — the tool for managing Termux App Store itself.
 
 ---
 
-## Perintah
+## What is tasctl?
+
+`tasctl` manages **Termux App Store as an application** — not the packages inside it. Use it to install, update, uninstall, and diagnose TAS.
+
+The distinction:
+- `termux-app-store` — manages packages in the store
+- `tasctl` — manages TAS itself
+
+---
+
+## Commands
 
 ### `install`
-Install Termux App Store.
+
+Installs the latest version of Termux App Store.
 
 ```bash
 ./tasctl install
+# or if tasctl is in PATH:
+tasctl install
 ```
+
+What it does:
+1. Fetches the latest release from GitHub
+2. Detects CPU architecture automatically
+3. Downloads the correct binary
+4. Copies `packages/`, `tools/`, and `build-package.sh` from the repo
+5. Creates the wrapper symlink at `$PREFIX/bin/termux-app-store`
 
 ---
 
 ### `update`
-Update Termux App Store ke versi terbaru.
+
+Updates Termux App Store to the latest version.
 
 ```bash
-./tasctl update
+tasctl update
 ```
-
-Proses:
-1. Cek versi terbaru di GitHub
-2. Download versi baru
-3. Replace binary/script lama
-4. Verifikasi instalasi
 
 ---
 
 ### `uninstall`
-Uninstall Termux App Store secara bersih.
+
+Removes Termux App Store cleanly.
 
 ```bash
-./tasctl uninstall
+tasctl uninstall
 ```
 
-Menghapus:
-- Binary `termux-app-store` dari `$PREFIX/bin/`
-- Alias dari `.bashrc` / `.zshrc`
-- Cache TAS (jika ada)
+Removes:
+- `$PREFIX/bin/termux-app-store` symlink
+- `$PREFIX/lib/.tas/` directory
 
-Tidak menghapus:
-- Folder `packages/` (agar package data tidak hilang)
-- Package yang sudah terinstall via TAS
+Does not remove:
+- `packages/` you created locally
+- Packages already installed via TAS
 
 ---
 
-### `status`
-Cek status instalasi TAS saat ini.
+### `doctor`
+
+Diagnoses the TAS environment and reports any issues.
 
 ```bash
-./tasctl status
+tasctl doctor
 ```
 
-Output contoh:
-```
-Termux App Store Status
-─────────────────────────────────
-Version    : v0.1.2
-Installed  : Yes (/data/.../usr/bin/termux-app-store)
-Latest     : v0.1.2 (up to date)
-Packages   : 12 packages available
+Checks:
+- CPU architecture and binary compatibility
+- Python and pip availability
+- Textual (TUI framework) installed
+- curl availability
+- TAS installation status (binary, source, or unknown)
+- `TERMUX_APP_STORE_HOME` in the wrapper script
+- `packages/` directory presence
+
+---
+
+### `self-update`
+
+Updates the `tasctl` script itself from the latest version on GitHub.
+
+```bash
+tasctl self-update
 ```
 
 ---
 
-### `version`
-Tampilkan versi tasctl dan TAS.
+### `help`
+
+Shows usage information.
 
 ```bash
-./tasctl version
+tasctl help
 ```
 
 ---
 
-## Lihat Juga
+## Usage Notes
 
-- [Installation](Installation) — panduan instalasi lengkap
-- [Uninstallation](Uninstallation) — cara uninstall
-- [Architecture Overview](Architecture-Overview) — struktur file TAS
+- `tasctl` can be run from inside or outside the `termux-app-store` directory
+- If something behaves unexpectedly, run `tasctl doctor` before reporting a bug
+- The `tasctl` script self-updates independently from TAS itself
+
+---
+
+## See Also
+
+- [Installation](Installation)
+- [Uninstallation](Uninstallation)
+- [Architecture Overview](Architecture-Overview)

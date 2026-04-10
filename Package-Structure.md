@@ -1,186 +1,119 @@
-# 📦 Package Structure
+# Package Structure
 
-Panduan lengkap struktur package yang valid di Termux App Store.
+The required and recommended structure for every package in Termux App Store.
 
 ---
 
-## Struktur Wajib
+## Minimum Required Structure
 
-Setiap package **wajib** memiliki minimal satu file:
+Every package must have at least one file:
 
 ```
 packages/
-└── nama-package/
-    └── build.sh          ← WAJIB
+└── package-name/
+    └── build.sh          (required)
 ```
 
 ---
 
-## Struktur Lengkap (Disarankan)
+## Recommended Full Structure
 
 ```
 packages/
-└── nama-package/
-    ├── build.sh           ← WAJIB — metadata & build config
-    ├── build.patch        ← Opsional — patch source code
-    ├── README.md          ← Opsional — deskripsi package
-    └── subpackages/       ← Opsional — subpackage tambahan
-        └── nama-sub.sh
+└── package-name/
+    ├── build.sh           (required)
+    ├── build.patch        (optional — source code patch)
+    └── README.md          (optional — package documentation)
 ```
 
 ---
 
-## File `build.sh` — Variabel Wajib
+## build.sh — Required Variables
 
 ```bash
-TERMUX_PKG_HOMEPAGE=""        # URL homepage / repository tool
-TERMUX_PKG_DESCRIPTION=""     # Deskripsi singkat (maks 80 karakter)
-TERMUX_PKG_LICENSE=""         # Lisensi: MIT, GPL-3.0, Apache-2.0, dll
+TERMUX_PKG_HOMEPAGE=""        # Homepage URL or repository
+TERMUX_PKG_DESCRIPTION=""     # Short description (max 80 characters)
+TERMUX_PKG_LICENSE=""         # License: MIT, GPL-3.0, Apache-2.0, etc.
 TERMUX_PKG_MAINTAINER=""      # Format: @github-username
-TERMUX_PKG_VERSION=""         # Versi: format SemVer (1.0.0)
-TERMUX_PKG_SRCURL=""          # URL download source code
-TERMUX_PKG_SHA256=""          # SHA256 hash dari file di SRCURL
+TERMUX_PKG_VERSION=""         # Version: must start with a digit
+TERMUX_PKG_SRCURL=""          # Download URL for the source archive
+TERMUX_PKG_SHA256=""          # SHA256 hash of the source file
 ```
 
 ---
 
-## File `build.sh` — Variabel Opsional
+## build.sh — Optional Variables
 
 ```bash
-# Dependency yang dibutuhkan (package Termux)
-TERMUX_PKG_DEPENDS=""         # Contoh: "nodejs, python, curl"
-
-# Dependency hanya untuk build (tidak ikut di release)
-TERMUX_PKG_BUILD_DEPENDS=""   # Contoh: "cmake, make"
-
-# Dependency opsional
-TERMUX_PKG_RECOMMENDS=""
-
-# Konflik dengan package lain
-TERMUX_PKG_CONFLICTS=""
-
-# Menggantikan package lain
-TERMUX_PKG_REPLACES=""
-
-# Nama file setelah didownload (jika beda dari URL)
-TERMUX_PKG_SRCDIR=""
-
-# Skip verifikasi SHA256 (TIDAK DISARANKAN)
-TERMUX_PKG_SHA256="SKIP"
-
-# Versi minimum Termux yang dibutuhkan
-TERMUX_PKG_MIN_TERMUX_VERSION=""
+TERMUX_PKG_DEPENDS=""         # Runtime dependencies, e.g. "python, curl"
+TERMUX_PKG_BUILD_DEPENDS=""   # Build-only dependencies
+TERMUX_PKG_RECOMMENDS=""      # Optional dependencies
+TERMUX_PKG_CONFLICTS=""       # Conflicting packages
+TERMUX_PKG_REPLACES=""        # Packages this replaces
+TERMUX_PKG_BUILD_IN_SRC=true  # Build inside the source directory
+TERMUX_PKG_SRCDIR=""          # Extracted directory name (if non-standard)
+TERMUX_PKG_SHA256="SKIP"      # Disable SHA256 check (not recommended)
 ```
 
 ---
 
-## Contoh `build.sh` Lengkap
+## Package Naming Rules
+
+| Rule | Correct | Incorrect |
+|---|---|---|
+| All lowercase | `my-tool` | `MyTool` |
+| Hyphens, not underscores | `my-tool` | `my_tool` |
+| No spaces | `mytool` | `my tool` |
+| Must not start with a digit | `tool1` | `1tool` |
+| Unique in `packages/` folder | — | — |
+
+---
+
+## Generating a Template
+
+Instead of writing `build.sh` from scratch, use one of:
 
 ```bash
-TERMUX_PKG_HOMEPAGE="https://github.com/djunekz/baxter"
+# Auto-generate from a GitHub repo (recommended)
+./termux-build init https://github.com/user/repo
+
+# Create an empty template
+./termux-build create my-package
+
+# Copy the template manually
+cp template/build.sh packages/my-package/build.sh
+```
+
+---
+
+## Validating a Package
+
+Always validate before submitting a PR:
+
+```bash
+./termux-build lint packages/my-package
+./termux-build check-pr my-package
+```
+
+---
+
+## Complete Example
+
+```bash
+TERMUX_PKG_HOMEPAGE=https://github.com/djunekz/baxter
 TERMUX_PKG_DESCRIPTION="Automation tool for Termux power users"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="@djunekz"
-TERMUX_PKG_VERSION="1.2.4"
-TERMUX_PKG_SRCURL="https://github.com/djunekz/baxter/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256="a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+TERMUX_PKG_VERSION=1.2.4
+TERMUX_PKG_SRCURL=https://github.com/djunekz/baxter/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz
+TERMUX_PKG_SHA256=a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2
 TERMUX_PKG_DEPENDS="python, curl"
 ```
 
 ---
 
-## Contoh `build.sh` untuk Tool Python
+## See Also
 
-```bash
-TERMUX_PKG_HOMEPAGE="https://github.com/author/mytool"
-TERMUX_PKG_DESCRIPTION="My awesome Python tool for Termux"
-TERMUX_PKG_LICENSE="MIT"
-TERMUX_PKG_MAINTAINER="@author"
-TERMUX_PKG_VERSION="2.0.0"
-TERMUX_PKG_SRCURL="https://github.com/author/mytool/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256="abc123..."
-TERMUX_PKG_DEPENDS="python, python-pip"
-
-termux_step_make_install() {
-    pip install --prefix="$TERMUX_PREFIX" .
-}
-```
-
----
-
-## Contoh `build.sh` untuk Tool Node.js
-
-```bash
-TERMUX_PKG_HOMEPAGE="https://github.com/author/nodetool"
-TERMUX_PKG_DESCRIPTION="Node.js based automation tool"
-TERMUX_PKG_LICENSE="Apache-2.0"
-TERMUX_PKG_MAINTAINER="@author"
-TERMUX_PKG_VERSION="1.0.0"
-TERMUX_PKG_SRCURL="https://github.com/author/nodetool/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256="def456..."
-TERMUX_PKG_DEPENDS="nodejs, npm"
-
-termux_step_make_install() {
-    npm install -g --prefix="$TERMUX_PREFIX" .
-}
-```
-
----
-
-## Aturan Penamaan Package
-
-| Aturan | Contoh Benar | Contoh Salah |
-|---|---|---|
-| Huruf kecil semua | `my-tool` | `MyTool` |
-| Gunakan tanda hubung `-` | `my-tool` | `my_tool` |
-| Tidak boleh spasi | `mytool` | `my tool` |
-| Tidak boleh diawali angka | `tool1` | `1tool` |
-| Nama unik di folder packages | — | — |
-
----
-
-## Generate Template Otomatis
-
-Daripada tulis manual, gunakan perintah ini:
-
-```bash
-./termux-build template
-```
-
-Atau untuk template dengan nama package langsung:
-
-```bash
-./termux-build template my-package
-# Akan membuat: packages/my-package/build.sh
-```
-
----
-
-## Validasi Package
-
-Sebelum submit PR, selalu validasi dulu:
-
-```bash
-./termux-build lint packages/nama-package
-```
-
-Output yang bagus:
-```
-[✓] TERMUX_PKG_HOMEPAGE   — OK
-[✓] TERMUX_PKG_DESCRIPTION — OK (45 chars)
-[✓] TERMUX_PKG_LICENSE    — OK (MIT)
-[✓] TERMUX_PKG_MAINTAINER — OK (@djunekz)
-[✓] TERMUX_PKG_VERSION    — OK (1.2.4 — SemVer valid)
-[✓] TERMUX_PKG_SRCURL     — OK (reachable)
-[✓] TERMUX_PKG_SHA256     — OK (verified)
-
-✅ Package valid! Siap untuk PR.
-```
-
----
-
-## Lihat Juga
-
-- [Build Script Reference](Build-Script-Reference) — semua variabel dijelaskan detail
-- [termux-build Tool](termux-build-Tool) — cara validasi package
-- [How to Upload a Package](How-to-Upload-a-Package) — submit package ke store
+- [Build Script Reference](Build-Script-Reference)
+- [termux-build Tool](termux-build-Tool)
+- [How to Upload a Package](How-to-Upload-a-Package)

@@ -1,90 +1,110 @@
-# 📚 Termux App Store — Wiki
+# Termux App Store — Wiki
 
-Selamat datang di Wiki resmi **Termux App Store** — package manager offline-first berbasis TUI & CLI untuk Termux.
-
----
-
-## 🗂️ Daftar Isi Wiki
-
-### 🚀 Memulai
-| Halaman | Deskripsi |
-|---|---|
-| [Installation](Installation) | Cara install Termux App Store |
-| [Quick Start](Quick-Start) | Panduan cepat pertama kali pakai |
-| [Uninstallation](Uninstallation) | Cara uninstall bersih |
-
-### 📖 Penggunaan
-| Halaman | Deskripsi |
-|---|---|
-| [TUI Guide](TUI-Guide) | Panduan lengkap antarmuka TUI |
-| [CLI Reference](CLI-Reference) | Semua perintah CLI beserta contoh |
-| [Package Management](Package-Management) | Browse, install, update, upgrade package |
-
-### 📦 Package & Kontribusi
-| Halaman | Deskripsi |
-|---|---|
-| [Package Structure](Package-Structure) | Struktur wajib setiap package |
-| [How to Upload a Package](How-to-Upload-a-Package) | Cara submit package kamu ke store |
-| [Build Script Reference](Build-Script-Reference) | Semua variabel `build.sh` dijelaskan |
-| [termux-build Tool](termux-build-Tool) | Panduan tool validasi & lint |
-
-### 🏗️ Arsitektur & Teknis
-| Halaman | Deskripsi |
-|---|---|
-| [Architecture Overview](Architecture-Overview) | Cara kerja internal TAS |
-| [Build System](Build-System) | Penjelasan `build-package.sh` |
-| [Binary Release](Binary-Release) | Proses build binary multi-arsitektur |
-| [tasctl Reference](tasctl-Reference) | Panduan manajemen instalasi TAS |
-
-### 🔐 Keamanan & Privasi
-| Halaman | Deskripsi |
-|---|---|
-| [Security Policy](Security-Policy) | Kebijakan keamanan proyek |
-| [Privacy Policy](Privacy-Policy) | Komitmen privasi & zero telemetry |
-| [SHA256 Verification](SHA256-Verification) | Cara verifikasi checksum binary |
-
-### 🤝 Komunitas
-| Halaman | Deskripsi |
-|---|---|
-| [Contributing Guide](Contributing-Guide) | Panduan lengkap kontribusi |
-| [Code of Conduct](Code-of-Conduct) | Aturan komunitas |
-| [Governance](Governance) | Struktur keputusan proyek |
-| [FAQ](FAQ) | Pertanyaan yang sering ditanyakan |
-| [Troubleshooting](Troubleshooting) | Solusi masalah umum |
-| [Changelog](Changelog) | Riwayat perubahan versi |
+Welcome to the official wiki for **Termux App Store** — the offline-first, source-based TUI and CLI package manager built natively for Termux.
 
 ---
 
-## ⚡ Quick Links
+## Wiki Index
+
+### Getting Started
+
+| Page | Description |
+|---|---|
+| [Installation](Installation) | How to install Termux App Store |
+| [Quick Start](Quick-Start) | First steps and a quick overview |
+| [Uninstallation](Uninstallation) | How to cleanly remove TAS |
+
+### Usage
+
+| Page | Description |
+|---|---|
+| [TUI Guide](TUI-Guide) | Full guide to the TUI interface |
+| [CLI Reference](CLI-Reference) | All CLI commands with examples |
+| [Package Management](Package-Management) | Browse, install, update, and upgrade packages |
+
+### Packages and Contributing
+
+| Page | Description |
+|---|---|
+| [Package Structure](Package-Structure) | Required structure for every package |
+| [How to Upload a Package](How-to-Upload-a-Package) | Submit your tool to the store |
+| [Build Script Reference](Build-Script-Reference) | All `build.sh` variables explained |
+| [termux-build Tool](termux-build-Tool) | Validation and lint tool guide |
+
+### Architecture and Technical
+
+| Page | Description |
+|---|---|
+| [Architecture Overview](Architecture-Overview) | How TAS works internally |
+| [Build System](Build-System) | How `build-package.sh` works |
+| [Binary Release](Binary-Release) | Multi-architecture binary build process |
+| [tasctl Reference](tasctl-Reference) | TAS installation manager guide |
+
+### Security and Privacy
+
+| Page | Description |
+|---|---|
+| [Security Policy](Security-Policy) | Project security policy |
+| [Privacy Policy](Privacy-Policy) | Privacy commitment and zero telemetry |
+| [SHA256 Verification](SHA256-Verification) | How to verify binary checksums |
+
+### Community
+
+| Page | Description |
+|---|---|
+| [Contributing Guide](Contributing-Guide) | Full contribution guide |
+| [Code of Conduct](Code-of-Conduct) | Community standards |
+| [Governance](Governance) | Project decision structure |
+| [FAQ](FAQ) | Frequently asked questions |
+| [Troubleshooting](Troubleshooting) | Solutions to common problems |
+| [Changelog](Changelog) | Version history |
+
+---
+
+## Quick Reference
 
 ```bash
-# Install
+# Install via pip (recommended)
 pip install termux-app-store
 
-# Jalankan TUI
+# Install via script
+curl -fsSL https://raw.githubusercontent.com/djunekz/termux-app-store/main/install.sh | bash
+
+# Open TUI
 termux-app-store
 
-# Lihat semua package
+# List all packages
 termux-app-store list
 
-# Install package
-termux-app-store install <nama-package>
+# Install a package
+termux-app-store install <package-name>
+
+# Auto-generate build.sh from a GitHub repo
+./termux-build init https://github.com/user/repo
+
+# Manage TAS itself
+tasctl install
+tasctl update
+tasctl doctor
+
+# Open the interactive guidebook
+python3 guidebook.py
 ```
 
 ---
 
-## 💡 Filosofi Proyek
+## Project Philosophy
 
 > *"Local first. Control over convenience. Transparency over magic."*
 
-- **Offline-first** — tidak butuh koneksi untuk mengelola package
-- **Source-based** — kamu tahu persis apa yang dijalankan
-- **Privacy-first** — tanpa akun, tanpa telemetry, tanpa tracking
-- **Community-driven** — dibangun untuk dan oleh komunitas Termux
+- **Offline-first** — manage packages without a network connection
+- **Source-based** — you see exactly what runs on your device
+- **Privacy-first** — no account, no telemetry, no tracking
+- **Community-driven** — built for and by the Termux community
 
 ---
 
-## 👤 Maintainer
+## Maintainer
 
 **Djunekz** — [github.com/djunekz](https://github.com/djunekz)
 

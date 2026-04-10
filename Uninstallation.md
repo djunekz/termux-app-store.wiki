@@ -1,10 +1,18 @@
-# 🗑️ Uninstallation
+# Uninstallation
 
-Cara menghapus Termux App Store dari perangkat kamu.
+How to remove Termux App Store from your device.
 
 ---
 
-## Cara 1 — Via tasctl (Disarankan)
+## Method 1 — pip (if installed via pip)
+
+```bash
+pip uninstall termux-app-store
+```
+
+---
+
+## Method 2 — tasctl (Recommended)
 
 ```bash
 ./tasctl uninstall
@@ -12,7 +20,7 @@ Cara menghapus Termux App Store dari perangkat kamu.
 
 ---
 
-## Cara 2 — Via Script
+## Method 3 — Script
 
 ```bash
 bash uninstall.sh
@@ -20,37 +28,39 @@ bash uninstall.sh
 
 ---
 
-## Cara 3 — Manual
+## Method 4 — Manual
 
 ```bash
-# Hapus binary
 rm -f $PREFIX/bin/termux-app-store
-
-# Hapus alias (jika ada)
+rm -rf $PREFIX/lib/.tas
 sed -i '/termux-app-store/d' ~/.bashrc
 sed -i '/termux-app-store/d' ~/.zshrc
-
-# Hapus folder (opsional — ini akan menghapus semua package data)
-rm -rf ~/termux-app-store
 ```
 
 ---
 
-## Yang Dihapus vs Tidak Dihapus
+## What Is and Is Not Removed
 
-| | Dihapus? |
+| Item | Removed? |
 |---|---|
-| Binary `termux-app-store` | ✅ Ya |
-| Alias di shell config | ✅ Ya |
-| Folder `packages/` | ❌ Tidak (aman) |
-| Package yang terinstall via TAS | ❌ Tidak |
-| Tool yang terinstall | ❌ Tidak |
+| `termux-app-store` binary | Yes |
+| `$PREFIX/lib/.tas/` directory | Yes |
+| Shell aliases | Yes (if using tasctl) |
+| `packages/` folder (local clone) | No |
+| Packages installed via TAS | No |
+| Tools installed via TAS | No |
 
-Package dan tool yang sudah terinstall **tidak ikut terhapus** — mereka adalah bagian dari `$PREFIX` Termux normal.
+Packages and tools installed through TAS are standard Termux packages in `$PREFIX`. They are not affected by uninstalling TAS.
 
 ---
 
-## Install Ulang Setelah Uninstall
+## Reinstall After Uninstall
+
+```bash
+pip install termux-app-store
+```
+
+Or via script:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/djunekz/termux-app-store/main/install.sh | bash
@@ -58,7 +68,7 @@ curl -fsSL https://raw.githubusercontent.com/djunekz/termux-app-store/main/insta
 
 ---
 
-## Lihat Juga
+## See Also
 
 - [Installation](Installation)
 - [tasctl Reference](tasctl-Reference)

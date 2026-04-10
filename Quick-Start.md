@@ -1,97 +1,139 @@
-# ⚡ Quick Start
+# Quick Start
 
-Panduan cepat untuk langsung produktif dengan Termux App Store.
+A fast introduction to get productive with Termux App Store immediately.
 
 ---
 
-## Langkah 1 — Install
+## Step 1 — Install
+
+The recommended method is via pip:
+
+```bash
+pkg install python
+pip install termux-app-store
+```
+
+Alternatively, install via script:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/djunekz/termux-app-store/main/install.sh | bash
 ```
 
+Or clone manually:
+
+```bash
+git clone https://github.com/djunekz/termux-app-store
+cd termux-app-store
+./tasctl install
+```
+
 ---
 
-## Langkah 2 — Buka TUI
+## Step 2 — Open the TUI
 
 ```bash
 termux-app-store
 ```
 
-Kamu akan melihat antarmuka TUI seperti ini:
+The TUI shows a package list on the left and a detail panel on the right. Navigate with arrow keys or touch. Status badges indicate the state of each package:
 
-```
-╔══════════════════════════════════════════════════╗
-║          Termux App Store  v0.1.2               ║
-╠══════════════════════════════════════════════════╣
-║  🔍 Search: [                              ]     ║
-╠══════════════════════════════════════════════════╣
-║  📦 baxter          v1.2.4    🟢 NEW            ║
-║  📦 zora            v1.0.0    🟡 UPDATE         ║
-║  📦 mytool          v2.1.0    🟢 INSTALLED      ║
-║  📦 legacytool      v0.9.0    🔴 UNSUPPORTED    ║
-╠══════════════════════════════════════════════════╣
-║  [I]nstall  [U]pdate  [S]earch  [Q]uit          ║
-╚══════════════════════════════════════════════════╝
-```
+- `NEW` — recently added (under 7 days)
+- `UPDATE` — a newer version is available
+- `INSTALLED` — installed and up to date
+- `UNSUPPORTED` — a dependency is not available in Termux
 
 ---
 
-## Langkah 3 — Cari Package
+## Step 3 — Browse Packages
 
-Di dalam TUI, ketik nama package langsung untuk search real-time.
+Inside the TUI, type any keyword to filter the list in real time.
 
-Atau via CLI:
+Via CLI:
 
 ```bash
 termux-app-store list
+termux-app-store show baxter
 ```
 
 ---
 
-## Langkah 4 — Install Package
+## Step 4 — Install a Package
 
 ```bash
-# Via CLI
 termux-app-store install baxter
-
-# Output yang akan muncul:
-# [*] Installing baxter v1.2.4...
-# [✓] Dependencies resolved
-# [✓] Build complete
-# [✓] baxter v1.2.4 installed!
+# Short form:
+termux-app-store i baxter
 ```
 
 ---
 
-## Langkah 5 — Update Package
+## Step 5 — Update Packages
 
 ```bash
-# Update semua package
+# Update all installed packages
 termux-app-store upgrade
 
-# Update satu package
+# Update one specific package
 termux-app-store upgrade baxter
 ```
 
 ---
 
-## Cheat Sheet Perintah Dasar
+## Common Commands
 
-| Perintah | Fungsi |
+| Command | Function |
 |---|---|
-| `termux-app-store` | Buka TUI |
-| `termux-app-store list` | Lihat semua package |
-| `termux-app-store search <kata>` | Cari package |
-| `termux-app-store install <pkg>` | Install package |
-| `termux-app-store show <pkg>` | Detail package |
-| `termux-app-store upgrade` | Upgrade semua |
-| `termux-app-store version` | Cek versi TAS |
+| `termux-app-store` | Open TUI |
+| `termux-app-store list` | List all packages |
+| `termux-app-store show <pkg>` | Show package details |
+| `termux-app-store install <pkg>` | Install a package |
+| `termux-app-store upgrade` | Upgrade all packages |
+| `termux-app-store version` | Check TAS version |
+| `termux-app-store help` | Show all commands |
 
 ---
 
-## Langkah Selanjutnya
+## Manage TAS Itself
 
-- 🖥️ [TUI Guide](TUI-Guide) — fitur lengkap antarmuka TUI
-- 📟 [CLI Reference](CLI-Reference) — semua perintah CLI
-- 📦 [How to Upload a Package](How-to-Upload-a-Package) — bagikan tool kamu
+Use `tasctl` to install, update, or remove Termux App Store as an application:
+
+```bash
+tasctl install      # Install TAS
+tasctl update       # Update TAS to latest
+tasctl uninstall    # Remove TAS
+tasctl doctor       # Diagnose environment
+```
+
+---
+
+## Add a Package from a GitHub Repo
+
+The `termux-build init` command auto-detects a GitHub repository and generates a complete `build.sh`:
+
+```bash
+./termux-build init https://github.com/user/repo
+```
+
+It detects the build method, scans dependencies, computes SHA256, and optionally runs a test build.
+
+---
+
+## Read the Guidebook
+
+An interactive terminal guidebook is included:
+
+```bash
+python3 guidebook.py
+```
+
+It covers installation, all tools, contributing, and more — in English or Indonesian.
+
+---
+
+## Next Steps
+
+- [TUI Guide](TUI-Guide) — full TUI feature reference
+- [CLI Reference](CLI-Reference) — all CLI commands
+- [How to Upload a Package](How-to-Upload-a-Package) — share your tool
+- [tasctl Reference](tasctl-Reference) — manage TAS itself
+- [termux-build Tool](termux-build-Tool) — validate and create packages

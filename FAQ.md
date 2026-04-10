@@ -1,163 +1,192 @@
-# ❓ FAQ — Frequently Asked Questions
+# FAQ — Frequently Asked Questions
 
 ---
 
-## Umum
+## General
 
-### Apa itu Termux App Store?
-Termux App Store (TAS) adalah package manager dengan antarmuka TUI dan CLI untuk Termux. Memungkinkan kamu browse, install, dan update tool-tool Termux dari satu tempat — secara offline, transparan, dan tanpa telemetry.
+### What is Termux App Store?
+
+Termux App Store (TAS) is a package manager with a TUI and CLI interface for Termux. It lets you browse, install, and update tools from one place — offline, transparently, and without telemetry.
 
 ---
 
-### Apa bedanya TAS dengan `pkg` atau `apt`?
+### How is TAS different from `pkg` or `apt`?
+
 | | `pkg` / `apt` | Termux App Store |
 |---|---|---|
-| Source | Repo resmi Termux | Community packages |
-| Interface | CLI saja | TUI + CLI |
-| Build | Binary pre-compiled | Source-based |
+| Source | Official Termux repos | Community packages |
+| Interface | CLI only | TUI + CLI |
+| Builds | Pre-compiled binaries | Source-based |
 | Privacy | Standard | Zero telemetry |
-| Offline | Butuh update index | Fully offline-first |
+| Offline | Requires index update | Offline-first |
 
-TAS **tidak menggantikan** `pkg` — keduanya bisa dipakai bersamaan.
-
----
-
-### Apakah TAS gratis?
-Ya, 100% gratis dan open source di bawah lisensi MIT.
+TAS does not replace `pkg` — both can be used at the same time.
 
 ---
 
-### Apakah butuh koneksi internet?
-- Untuk **browse package list**: Tidak perlu (offline-first)
-- Untuk **install package**: Ya, untuk download source
-- Untuk **update index**: Ya
+### Is TAS free?
+
+Yes. 100% free and open source under the MIT license.
 
 ---
 
-### Apakah perlu akun GitHub untuk pakai TAS?
-Tidak. Kamu bisa install dan pakai TAS tanpa akun apapun.
+### Does it require an internet connection?
+
+- Browsing the package list: No
+- Installing a package: Yes, to download the source
+- Updating the index: Yes
 
 ---
 
-## Instalasi
+### Do I need a GitHub account to use TAS?
 
-### Termux dari mana yang didukung?
-Gunakan Termux dari **F-Droid** — bukan dari Google Play Store. Versi Play Store sudah deprecated dan tidak diupdate lagi.
-
----
-
-### Apakah bisa dipakai di PC/Linux?
-TAS dirancang untuk Termux di Android. Mungkin bisa jalan di Linux biasa, tapi tidak officially supported.
+No. You can install and use TAS without any account.
 
 ---
 
-### Bagaimana cara update TAS itu sendiri?
+## Installation
+
+### Which Termux version is supported?
+
+Use Termux from **F-Droid**. The Google Play Store version is no longer maintained.
+
+---
+
+### How do I install TAS?
+
 ```bash
-termux-app-store version   # Cek versi saat ini
-./tasctl update             # Update TAS ke versi terbaru
+# Recommended
+pip install termux-app-store
+
+# Via script
+curl -fsSL https://raw.githubusercontent.com/djunekz/termux-app-store/main/install.sh | bash
 ```
 
 ---
 
-### Bagaimana cara uninstall TAS?
+### How do I update TAS itself?
+
 ```bash
+tasctl update
+```
+
+---
+
+### How do I uninstall TAS?
+
+```bash
+pip uninstall termux-app-store
+# or
 ./tasctl uninstall
-# atau
-bash uninstall.sh
 ```
 
 ---
 
-## Package
+## Packages
 
-### Bagaimana cara install package?
+### How do I install a package?
+
 ```bash
-termux-app-store install nama-package
-# atau singkat:
-termux-app-store i nama-package
+termux-app-store install package-name
+termux-app-store i package-name
 ```
 
 ---
 
-### Package saya punya badge UNSUPPORTED — kenapa?
-Badge `UNSUPPORTED` muncul ketika dependency yang dibutuhkan package tersebut tidak tersedia di repositori Termux kamu. Ini bisa karena:
-- Arsitektur tidak didukung
-- Package dependency tidak ada di Termux repo
+### Why does a package show UNSUPPORTED?
+
+The `UNSUPPORTED` badge appears when a required dependency is not available in your Termux repository. Common reasons: architecture not supported, or the dependency is desktop-only (e.g. GTK, systemd, X11 tools like zenity).
 
 ---
 
-### Apakah aman menginstall package dari TAS?
-Semua package di TAS:
-- Dibangun dari source publik
-- Harus melewati review PR sebelum masuk
-- Harus punya SHA256 yang valid
-- CI otomatis mengecek setiap package
+### Is it safe to install packages from TAS?
 
-Tapi tetap **baca `build.sh`** sebelum install jika kamu ingin yakin.
+All packages in TAS:
+- Are built from public source code
+- Must pass a PR review before being added
+- Must have a valid SHA256 checksum
+- Are automatically validated by CI on every PR
 
----
-
-### Bagaimana cara upload tool saya?
-Baca panduan lengkap di [How to Upload a Package](How-to-Upload-a-Package).
+Reading `build.sh` before installing is always an option.
 
 ---
 
-### Berapa lama proses review PR package baru?
-Biasanya 1-3 hari kerja, tergantung antrian dan kompleksitas package.
+### How do I submit my own tool?
+
+See [How to Upload a Package](How-to-Upload-a-Package) for the full guide.
 
 ---
 
-## Teknis
+### How long does PR review take?
 
-### Mengapa ada warning `apt does not have stable CLI interface`?
-Warning ini normal — `apt` memang sengaja memunculkan ini ketika dipanggil dari dalam script. Tidak mempengaruhi fungsionalitas. Solusinya adalah mengganti `apt` ke `apt-get` di `build-package.sh`.
-
----
-
-### Apa perbedaan binary native vs universal?
-- **Binary native** (`termux-app-store-aarch64` dll): Dikompilasi untuk satu arsitektur, tidak butuh Python
-- **Universal** (`termux-app-store-universal`): Python launcher, jalan di semua arsitektur selama Python 3.8+ tersedia
+Typically 1 to 3 business days depending on the queue and complexity.
 
 ---
 
-### Apakah data saya dikirim ke server?
-**Tidak.** TAS adalah offline-first dan zero telemetry:
-- Tidak ada analytics
-- Tidak ada tracking
-- Tidak ada akun
-- Tidak ada koneksi ke server TAS manapun
+## Technical
 
-Satu-satunya koneksi internet adalah saat download source package dari URL yang tertulis di `build.sh` (yang bisa kamu baca sendiri).
+### What is `guidebook.py`?
+
+`guidebook.py` is an interactive terminal guide included with TAS. Run it with:
+
+```bash
+python3 guidebook.py
+```
+
+It covers installation, all tools, contributing steps, and more — in English or Indonesian, with a pager so it works on any screen size.
 
 ---
 
-### Di mana package terinstall?
-Sesuai prefix Termux standar:
+### What does `termux-build init` do?
+
+`termux-build init` auto-detects a GitHub repository and generates a complete `build.sh`. It handles metadata, build method detection, dependency scanning, SHA256 computation, and optional test builds.
+
+---
+
+### What does `tasctl doctor` check?
+
+CPU architecture compatibility, Python and pip availability, Textual installation, curl availability, TAS install status, wrapper script integrity, and the presence of the `packages/` directory.
+
+---
+
+### Is any data sent to a server?
+
+No. TAS is offline-first with zero telemetry. The only outbound connections are downloads of source code from URLs listed in `build.sh`, which you can inspect.
+
+---
+
+### Where are packages installed?
+
+In the standard Termux prefix:
+
 ```
 /data/data/com.termux/files/usr/
 ```
 
 ---
 
-## Kontribusi
+## Contributing
 
-### Bagaimana cara melaporkan bug?
-Buka [GitHub Issues](https://github.com/djunekz/termux-app-store/issues) dan gunakan template **Bug Report**.
+### How do I report a bug?
 
----
-
-### Bagaimana cara request fitur baru?
-Buka [GitHub Issues](https://github.com/djunekz/termux-app-store/issues) dan gunakan template **Feature Request**.
+Open a [GitHub Issue](https://github.com/djunekz/termux-app-store/issues) using the Bug Report template.
 
 ---
 
-### Bisakah saya menjadi maintainer?
-Kontribusi aktif (PR, review, issue) adalah jalan terbaik. Hubungi @djunekz jika tertarik.
+### How do I request a new feature?
+
+Open a [GitHub Issue](https://github.com/djunekz/termux-app-store/issues) using the Feature Request template.
 
 ---
 
-## Lihat Juga
+### Can I become a maintainer?
 
-- [Troubleshooting](Troubleshooting) — solusi masalah teknis
-- [Contributing Guide](Contributing-Guide) — cara berkontribusi
-- [Installation](Installation) — panduan instalasi
+Active contributions through PRs, reviews, and issue participation are the path to maintainer status. Contact @djunekz if interested.
+
+---
+
+## See Also
+
+- [Troubleshooting](Troubleshooting)
+- [Contributing Guide](Contributing-Guide)
+- [Installation](Installation)

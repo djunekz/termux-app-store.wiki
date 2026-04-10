@@ -1,10 +1,10 @@
-# 🖥️ TUI Guide
+# TUI Guide
 
-Panduan lengkap menggunakan antarmuka TUI (Terminal User Interface) Termux App Store.
+Full guide to using the Termux App Store terminal user interface.
 
 ---
 
-## Membuka TUI
+## Opening the TUI
 
 ```bash
 termux-app-store
@@ -12,161 +12,117 @@ termux-app-store
 
 ---
 
-## Layout Antarmuka
+## Layout
 
-```
-┌─────────────────────────────────────────────────────┐
-│  🏪 Termux App Store           [v0.1.2]  [?] Help  │
-├─────────────────────────────────────────────────────┤
-│  🔍 Search: [________________________]              │
-├──────────────────┬──────────────────────────────────┤
-│                  │                                  │
-│  📦 Package List │  📋 Package Detail               │
-│  ─────────────── │  ────────────────────────────── │
-│  > baxter  NEW   │  Name    : baxter                │
-│    zora    UPD   │  Version : 1.2.4                 │
-│    mytool  INST  │  License : MIT                   │
-│    oldtool UNSUP │  Size    : ~2.4MB                │
-│                  │  Deps    : nodejs, python        │
-│                  │  Desc    : Automation tool       │
-│                  │                                  │
-│                  │  [I] Install   [U] Update        │
-│                  │  [R] Remove    [O] Homepage      │
-├─────────────────────────────────────────────────────┤
-│  Total: 12 packages  |  Installed: 3  |  q: Quit   │
-└─────────────────────────────────────────────────────┘
-```
+The TUI has two main panels:
+
+- **Left panel** — scrollable package list with status badges
+- **Right panel** — details for the selected package
+
+A search bar at the top filters the list in real time.
 
 ---
 
-## Navigasi Keyboard
+## Keyboard Navigation
 
-### Navigasi Umum
+### General
 
-| Tombol | Fungsi |
+| Key | Function |
 |---|---|
-| `↑` / `↓` | Navigasi daftar package |
-| `j` / `k` | Navigasi (vim-style) |
-| `Enter` | Pilih / konfirmasi |
-| `Esc` | Kembali / batalkan |
-| `q` | Keluar dari TUI |
-| `?` | Tampilkan bantuan |
+| Up / Down | Navigate the package list |
+| j / k | Navigate (vim style) |
+| Enter | Select / confirm |
+| Esc | Go back / cancel |
+| q | Quit the TUI |
+| ? | Show help |
 
-### Aksi Package
+### Package Actions
 
-| Tombol | Fungsi |
+| Key | Function |
 |---|---|
-| `i` | Install package yang dipilih |
-| `u` | Update package yang dipilih |
-| `r` | Remove/uninstall package |
-| `o` | Buka homepage package |
-| `Enter` | Lihat detail package |
+| i | Install the selected package |
+| u | Update the selected package |
+| r | Remove / uninstall the package |
+| o | Open the package homepage |
+| Enter | View package details |
 
-### Pencarian & Filter
+### Search and Filter
 
-| Tombol | Fungsi |
+| Key | Function |
 |---|---|
-| `/` | Aktifkan mode search |
-| `Esc` | Keluar dari mode search |
-| `Tab` | Pindah fokus antar panel |
+| / | Enter search mode |
+| Esc | Exit search mode |
+| Tab | Switch focus between panels |
 
-### Tampilan
+### Display
 
-| Tombol | Fungsi |
+| Key | Function |
 |---|---|
-| `F5` atau `r` | Refresh daftar package |
-| `f` | Filter berdasarkan status |
-| `s` | Sort (nama / versi / status) |
+| F5 or r | Refresh the package list |
+| f | Filter by status badge |
+| s | Sort by name, version, or status |
 
 ---
 
 ## Touch Screen Support
 
-TUI Termux App Store mendukung layar sentuh:
+The TUI supports touchscreen input:
 
-| Gesture | Fungsi |
+| Gesture | Function |
 |---|---|
-| **Tap** pada package | Pilih & lihat detail |
-| **Double tap** | Install / update package |
-| **Swipe up/down** | Scroll daftar package |
-| **Tap tombol** `[I]` `[U]` `[R]` | Aksi install/update/remove |
+| Tap on a package | Select and view details |
+| Double tap | Install or update |
+| Swipe up / down | Scroll the package list |
+| Tap action buttons | Install, update, or remove |
 
 ---
 
-## Panel Kiri — Package List
+## Package Status Badges
 
-Menampilkan semua package yang tersedia dengan badge status:
-
-- 🟢 **NEW** — Package baru, dirilis kurang dari 7 hari
-- 🟡 **UPDATE** — Versi lebih baru tersedia untuk diupgrade
-- 🟢 **INSTALLED** — Sudah terinstall dan up-to-date
-- 🔴 **UNSUPPORTED** — Dependency tidak tersedia di Termux kamu
-
----
-
-## Panel Kanan — Package Detail
-
-Menampilkan informasi lengkap package yang sedang dipilih:
-
-- **Name** — Nama package
-- **Version** — Versi saat ini di store
-- **Installed** — Versi yang terinstall (jika ada)
-- **License** — Lisensi package
-- **Maintainer** — GitHub username maintainer
-- **Homepage** — Link ke repository/homepage
-- **Description** — Deskripsi singkat
-- **Dependencies** — Daftar dependency yang dibutuhkan
-- **Size** — Estimasi ukuran setelah install
+| Badge | Meaning |
+|---|---|
+| `NEW` | Recently added, under 7 days |
+| `UPDATE` | A newer version is available |
+| `INSTALLED` | Installed and up to date |
+| `UNSUPPORTED` | A required dependency is missing from Termux |
 
 ---
 
-## Mode Search
+## Package Detail Panel
 
-Tekan `/` untuk masuk mode search, lalu ketik kata kunci:
+The right panel shows:
+
+- Name, version, installed version
+- License, maintainer, homepage
+- Description
+- Dependencies
+- Estimated size
+
+---
+
+## Search Mode
+
+Press `/` to activate search. The list filters in real time as you type, matching both name and description.
+
+---
+
+## Live Install Log
+
+During install or update, the TUI streams the build log live with a progress indicator. Only one install can run at a time to prevent conflicts.
+
+---
+
+## Exiting
 
 ```
-🔍 Search: [scanner_____________]
-
-Hasil: 3 package ditemukan
-  > zora          v1.0.0   🟡 UPDATE
-    portscan      v0.5.2   🟢 INSTALLED
-    netscan       v1.1.0   🟢 NEW
-```
-
-Search bekerja secara **real-time** — daftar langsung difilter saat mengetik, berdasarkan nama dan deskripsi package.
-
----
-
-## Log & Progress Install
-
-Saat install/update, TUI menampilkan log real-time:
-
-```
-Installing baxter v1.2.4...
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100%
-
-[✓] Checking dependencies
-[✓] nodejs — already installed
-[✓] Downloading source...
-[✓] SHA256 verified
-[✓] Building...
-[✓] Installing...
-[✓] Done! baxter v1.2.4 installed
+q        — Quit cleanly
+Ctrl+C   — Force quit
+Esc      — Go back to previous state
 ```
 
 ---
 
-## Keluar dari TUI
+## See Also
 
-```
-q       → Keluar langsung
-Ctrl+C  → Force quit
-Esc     → Kembali ke menu sebelumnya
-```
-
----
-
-## Lihat Juga
-
-- [CLI Reference](CLI-Reference) — gunakan TAS via command line
-- [Package Management](Package-Management) — alur manajemen package
+- [CLI Reference](CLI-Reference)
+- [Package Management](Package-Management)

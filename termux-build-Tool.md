@@ -1,212 +1,152 @@
-# 🛠️ termux-build Tool
+# termux-build Tool
 
-Panduan lengkap menggunakan `termux-build` — validation & reviewer helper tool.
+Complete guide to `termux-build` — the read-only validation and package creation tool.
 
 ---
 
-## Apa itu termux-build?
+## What is termux-build?
 
-`termux-build` adalah tool **read-only** untuk memvalidasi package sebelum didistribusikan. Dirancang untuk contributor, reviewer, maintainer, dan CI/CD pipeline.
+`termux-build` is a helper tool for contributors, reviewers, maintainers, and CI pipelines. It validates, lints, and helps create packages.
 
-**Prinsip utama:**
+Core principle:
+
 | | |
 |---|---|
-| ❌ | Tidak mengubah file apapun |
-| ❌ | Tidak build otomatis |
-| ❌ | Tidak upload ke GitHub |
-| ✅ | Hanya membaca & memvalidasi |
-| ✅ | Aman dijalankan kapan saja |
+| Does not modify files | Yes |
+| Does not auto-build | Yes |
+| Does not upload to GitHub | Yes |
+| Reads and validates only | Yes |
+| Safe to run at any time | Yes |
 
 ---
 
-## Lokasi File
+## Location
 
 ```bash
-./termux-build   # Di root folder termux-app-store
-```
-
-Atau jika sudah di PATH:
-```bash
-termux-build
+./termux-build       # from the termux-app-store root
+termux-build         # if installed in PATH
 ```
 
 ---
 
-## Daftar Perintah
+## Commands
 
-### `lint` — Validasi Build Script
+### `init` — Auto-generate build.sh from a GitHub Repo
 
-Memeriksa semua field wajib dan format di `build.sh`.
+The most powerful command. Detects everything about a repository and generates a complete `build.sh`.
 
 ```bash
-# Lint satu package (dengan path lengkap)
+./termux-build init https://github.com/user/repo
+```
+
+What it does automatically:
+- Fetches GitHub metadata (name, description, license, language)
+- Downloads the source archive
+- Detects build method: `python-script`, `pip`, `shell`, `cargo`, `go`, `npm`, and more
+- Detects the main entrypoint file
+- Detects installer scripts (`install_Termux.sh`, `install.sh`, etc.)
+- Scans Python imports, `requirements.txt`, and shell dependencies
+- Flags incompatible dependencies (e.g. tools requiring X11)
+- Computes SHA256 checksum
+- Generates a complete `build.sh`
+- Optionally runs a test build and installs a `.deb` package
+
+After generating, you can run the test build interactively or skip it.
+
+---
+
+### `create` — Create a New Package Folder
+
+Creates a new package folder with an empty `build.sh`.
+
+```bash
+./termux-build create my-tool
+# Creates: packages/my-tool/build.sh
+```
+
+---
+
+### `lint` — Validate a build.sh
+
+Checks all required fields and their format.
+
+```bash
 ./termux-build lint packages/baxter
-
-# Lint dengan nama package saja
 ./termux-build lint baxter
 ```
 
-**Output contoh (sukses):**
-```
-🔍 Linting packages/baxter/build.sh...
-─────────────────────────────────────────
-[✓] TERMUX_PKG_HOMEPAGE    — https://github.com/... (reachable)
-[✓] TERMUX_PKG_DESCRIPTION — "Automation tool" (42 chars, OK)
-[✓] TERMUX_PKG_LICENSE     — MIT (recognized)
-[✓] TERMUX_PKG_MAINTAINER  — @djunekz (valid format)
-[✓] TERMUX_PKG_VERSION     — 1.2.4 (SemVer valid)
-[✓] TERMUX_PKG_SRCURL      — https://... (reachable)
-[✓] TERMUX_PKG_SHA256      — a1b2c3... (64 chars, valid format)
-─────────────────────────────────────────
-✅ Package valid! Siap untuk PR.
-```
+Checks performed:
+- All required fields are present and non-empty
+- `TERMUX_PKG_VERSION` starts with a digit
+- `TERMUX_PKG_SHA256` is 64 hex characters
+- `TERMUX_PKG_SRCURL` is accessible
+- `TERMUX_PKG_LICENSE` is a recognized identifier
+- `TERMUX_PKG_MAINTAINER` follows the `@username` format
 
-**Output contoh (ada error):**
-```
-🔍 Linting packages/mytool/build.sh...
-─────────────────────────────────────────
-[✓] TERMUX_PKG_HOMEPAGE    — OK
-[✗] TERMUX_PKG_DESCRIPTION — MISSING (field kosong)
-[✓] TERMUX_PKG_LICENSE     — OK
-[✗] TERMUX_PKG_VERSION     — "v1.0" (bukan SemVer valid, gunakan 1.0.0)
-[✗] TERMUX_PKG_SHA256      — "abc123" (terlalu pendek, harus 64 karakter)
-─────────────────────────────────────────
-❌ 3 error ditemukan. Perbaiki sebelum PR.
-```
+Exit code `0` means all checks passed. Exit code `1` means errors were found.
 
 ---
 
-### `check-pr` — Validasi Kesiapan Pull Request
+### `check-pr` — Validate Pull Request Readiness
 
-Melakukan pemeriksaan lengkap sebelum submit PR.
+Performs a full set of checks before submitting a PR.
 
 ```bash
 ./termux-build check-pr baxter
 ./termux-build check-pr packages/baxter
 ```
 
-Pemeriksaan yang dilakukan:
-- Semua field wajib terisi
-- Format SemVer pada VERSION
-- SHA256 valid (64 karakter hex)
-- SRCURL dapat diakses
-- SHA256 cocok dengan file yang didownload
-- Nama package sesuai aturan (lowercase, tanda hubung)
-- Tidak ada konflik dengan package yang sudah ada
+Additional checks beyond `lint`:
+- SHA256 matches the actual downloaded file
+- Package name follows naming rules (lowercase, hyphens)
+- No conflicts with existing packages
 
 ---
 
-### `doctor` — Cek Environment
+### `doctor` — Check the Build Environment
 
-Memeriksa apakah environment kamu siap untuk development.
+Verifies that the local environment is ready for development and builds.
 
 ```bash
 ./termux-build doctor
 ```
 
-**Output contoh:**
-```
-🩺 Termux App Store Environment Check
-─────────────────────────────────────────
-[✓] Termux          — detected
-[✓] Python          — 3.11.4
-[✓] pip             — 23.2.1
-[✓] git             — 2.41.0
-[✓] curl            — 7.88.1
-[✓] sha256sum       — available
-[✓] packages/       — found (12 packages)
-[✓] template/       — found
-[✓] build-package.sh — found & executable
-─────────────────────────────────────────
-✅ Environment siap!
-```
+Checks: Termux, Python, pip, git, curl, sha256sum, `packages/`, `template/`, `build-package.sh`.
 
 ---
 
-### `suggest` — Saran Perbaikan
+### `suggest` — Get Improvement Suggestions
 
-Memberikan saran untuk meningkatkan kualitas package.
+Provides non-blocking suggestions to improve package quality.
 
 ```bash
 ./termux-build suggest baxter
 ```
 
-**Output contoh:**
-```
-💡 Suggestions for packages/baxter:
-─────────────────────────────────────────
-[!] TERMUX_PKG_DEPENDS kosong
-    → Apakah tool ini benar-benar tidak butuh dependency?
-    → Jika butuh Python, tambahkan: TERMUX_PKG_DEPENDS="python"
-
-[!] Tidak ada README.md di folder package
-    → Pertimbangkan menambahkan README.md untuk dokumentasi
-
-[!] Homepage tidak memiliki release page
-    → Pastikan TERMUX_PKG_SRCURL mengarah ke tagged release
-─────────────────────────────────────────
-3 saran ditemukan (bukan error, tapi dianjurkan diperbaiki).
-```
+Examples: missing `TERMUX_PKG_DEPENDS`, missing `README.md`, `SRCURL` not pointing to a tagged release.
 
 ---
 
-### `explain` — Penjelasan Package
+### `explain` — Show Package Details
 
-Menampilkan ringkasan lengkap package beserta penjelasannya.
+Displays a full summary of a package.
 
 ```bash
 ./termux-build explain baxter
 ```
 
-**Output contoh:**
-```
-📦 Package: baxter
-─────────────────────────────────────────
-Homepage   : https://github.com/djunekz/baxter
-Description: Automation tool for Termux power users
-License    : MIT
-Maintainer : @djunekz
-Version    : 1.2.4
-Source     : https://github.com/.../v1.2.4.tar.gz
-SHA256     : a1b2c3d4...
-Dependencies: python, curl
-
-Status: ✅ Valid package
-─────────────────────────────────────────
-```
-
 ---
 
-### `template` — Generate Template build.sh
-
-Membuat file `build.sh` dengan template yang sudah terisi.
+### `template` — Generate a build.sh Template
 
 ```bash
-# Generate template kosong
 ./termux-build template
-
-# Generate template dengan nama package
-./termux-build template nama-tool
-# Akan membuat: packages/nama-tool/build.sh
-```
-
-**Isi template yang dihasilkan:**
-```bash
-TERMUX_PKG_HOMEPAGE=""
-TERMUX_PKG_DESCRIPTION=""
-TERMUX_PKG_LICENSE=""
-TERMUX_PKG_MAINTAINER="@"
-TERMUX_PKG_VERSION=""
-TERMUX_PKG_SRCURL=""
-TERMUX_PKG_SHA256=""
-TERMUX_PKG_DEPENDS=""
+./termux-build template my-package
 ```
 
 ---
 
-### `guide` — Panduan Kontribusi
-
-Menampilkan panduan singkat cara upload package.
+### `guide` — Show the Contribution Guide
 
 ```bash
 ./termux-build guide
@@ -214,37 +154,38 @@ Menampilkan panduan singkat cara upload package.
 
 ---
 
-## Workflow yang Disarankan
-
-Urutan yang benar sebelum submit PR:
+## Recommended Workflow
 
 ```bash
-# 1. Cek environment dulu
+# 1. Check the environment
 ./termux-build doctor
 
-# 2. Buat template
-./termux-build template nama-tool
+# 2. Auto-generate from GitHub (easiest path)
+./termux-build init https://github.com/user/repo
 
-# 3. Edit build.sh (isi semua field)
-nano packages/nama-tool/build.sh
+# --- or create manually ---
 
-# 4. Lint — cek format
-./termux-build lint nama-tool
+# 2. Create from template
+./termux-build create my-tool
 
-# 5. Lihat saran perbaikan
-./termux-build suggest nama-tool
+# 3. Edit build.sh
+nano packages/my-tool/build.sh
 
-# 6. Cek kesiapan PR
-./termux-build check-pr nama-tool
+# 4. Lint
+./termux-build lint my-tool
 
-# 7. Kalau semua PASS → commit & push → buat PR
+# 5. Review suggestions
+./termux-build suggest my-tool
+
+# 6. Check PR readiness
+./termux-build check-pr my-tool
+
+# 7. Commit, push, open PR
 ```
 
 ---
 
-## Penggunaan di CI/CD
-
-`termux-build` bisa dijalankan otomatis di GitHub Actions:
+## CI/CD Usage
 
 ```yaml
 - name: Validate packages
@@ -253,14 +194,12 @@ nano packages/nama-tool/build.sh
     ./termux-build check-pr ${{ env.CHANGED_PACKAGE }}
 ```
 
-Exit code:
-- `0` — Semua check PASS
-- `1` — Ada error yang harus diperbaiki
+Exit codes: `0` = pass, `1` = errors found.
 
 ---
 
-## Lihat Juga
+## See Also
 
-- [Package Structure](Package-Structure) — aturan struktur package
-- [How to Upload a Package](How-to-Upload-a-Package) — alur upload lengkap
-- [Build Script Reference](Build-Script-Reference) — semua variabel build.sh
+- [Package Structure](Package-Structure)
+- [How to Upload a Package](How-to-Upload-a-Package)
+- [Build Script Reference](Build-Script-Reference)

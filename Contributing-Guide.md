@@ -1,180 +1,145 @@
-# 🤝 Contributing Guide
+# Contributing Guide
 
-Panduan lengkap untuk berkontribusi ke Termux App Store.
+How to contribute to Termux App Store.
 
 ---
 
-## Cara Berkontribusi
+## Ways to Contribute
 
-Ada banyak cara untuk berkontribusi, tidak harus coding:
-
-| Cara | Cocok untuk |
+| Type | Who it suits |
 |---|---|
-| 📦 Tambah package baru | Developer yang punya tool Termux |
-| 🐛 Laporkan bug | Semua pengguna |
-| 🔀 Fix bug via PR | Developer |
-| 📖 Perbaiki dokumentasi | Siapa saja |
-| 🔍 Review PR orang lain | Yang sudah familiar dengan proyek |
-| 🔐 Audit keamanan | Security researcher |
-| ⭐ Star & share repo | Siapa saja |
+| Add a new package | Developers with a Termux tool |
+| Report a bug | All users |
+| Fix a bug via PR | Developers |
+| Improve documentation | Anyone |
+| Review other PRs | Contributors familiar with the project |
+| Security audit | Security researchers |
+| Star and share the repo | Anyone |
 
 ---
 
-## Sebelum Mulai
+## Before You Start
 
-1. Baca [Code of Conduct](Code-of-Conduct)
-2. Cek [Issues yang sudah ada](https://github.com/djunekz/termux-app-store/issues) — mungkin sudah ada yang sedang dikerjakan
-3. Untuk perubahan besar, **buka issue dulu** sebelum coding
+1. Read the [Code of Conduct](Code-of-Conduct)
+2. Check [existing issues](https://github.com/djunekz/termux-app-store/issues) — it may already be in progress
+3. For significant changes, open an issue for discussion before coding
 
 ---
 
-## Setup Development
+## Development Setup
 
 ```bash
-# Fork & clone
-git clone https://github.com/USERNAME-KAMU/termux-app-store.git
+git clone https://github.com/YOUR-USERNAME/termux-app-store
 cd termux-app-store
-
-# Install dependencies
 apt-get install python git curl
 pip install textual
-
-# Jalankan dari source
 python termux-app-store.py
-
-# Cek environment
 ./termux-build doctor
 ```
 
 ---
 
-## Alur Kontribusi
+## Contribution Flow
 
 ```
-1. Fork repo
-2. git checkout -b tipe/deskripsi-singkat
-3. Buat perubahan
-4. Test perubahan
-5. git commit -m "tipe: deskripsi"
-6. git push origin branch-kamu
-7. Buat Pull Request
-```
-
----
-
-## Konvensi Penamaan Branch
-
-```
-feat/nama-fitur           ← fitur baru
-fix/nama-bug              ← perbaikan bug
-docs/nama-dokumen         ← perubahan dokumentasi
-add/nama-package          ← tambah package baru
-update/nama-package-v1.x  ← update versi package
-refactor/nama-komponen    ← refaktor kode
+1. Fork the repo
+2. git checkout -b type/short-description
+3. Make changes
+4. Test changes
+5. git commit -m "type: description"
+6. git push origin your-branch
+7. Open a Pull Request
 ```
 
 ---
 
-## Konvensi Commit Message
-
-Format: `tipe: deskripsi singkat`
+## Branch Naming
 
 ```
-feat: tambah fitur search real-time di TUI
-fix: perbaiki crash saat packages/ folder kosong
-docs: update README dengan contoh penggunaan
-add: add baxter v1.2.4
-update: baxter v1.2.4 → v1.3.0
-refactor: pisahkan metadata parser ke modul tersendiri
-ci: tambah validasi SHA256 di workflow
+feat/feature-name         new feature
+fix/bug-name              bug fix
+docs/document-name        documentation changes
+pkg/package-name          add a new package
+update/package-v1.x       update package version
+refactor/component-name   code refactor
 ```
 
 ---
 
-## Jenis Pull Request
+## Commit Message Convention
 
-### Tambah Package Baru
-Ikuti panduan di [How to Upload a Package](How-to-Upload-a-Package).
+Format: `type: short description`
 
-Checklist PR package:
-- [ ] Folder `packages/nama-package/` dibuat
-- [ ] `build.sh` mengisi semua field wajib
-- [ ] SHA256 sudah diverifikasi
-- [ ] `./termux-build lint` PASS
-- [ ] `./termux-build check-pr` PASS
-- [ ] Sudah test install lokal
+```
+feat: add real-time search to TUI
+fix: fix crash when packages/ directory is empty
+docs: update README with usage examples
+pkg: add baxter v1.2.4
+update: baxter v1.2.4 -> v1.3.0
+refactor: extract metadata parser into its own module
+ci: add SHA256 validation to the workflow
+```
 
 ---
+
+## Pull Request Checklists
+
+### New Package
+
+- Folder `packages/package-name/` created
+- `build.sh` fills in all required fields
+- SHA256 verified
+- `./termux-build lint` passes
+- `./termux-build check-pr` passes
+- Tested locally
 
 ### Bug Fix
-```bash
-# Branch
-git checkout -b fix/nama-bug
 
-# Commit
-git commit -m "fix: deskripsi bug yang diperbaiki"
-```
+- Clear description of the fix
+- Reference to issue if applicable: `Fixes #123`
+- Tested
+- No breaking changes
 
-Checklist PR bug fix:
-- [ ] Deskripsi bug yang diperbaiki jelas
-- [ ] Ada referensi ke issue (jika ada): `Fixes #123`
-- [ ] Sudah ditest
-- [ ] Tidak ada breaking change
+### New Feature
 
----
-
-### Fitur Baru
-```bash
-# Branch
-git checkout -b feat/nama-fitur
-
-# Commit
-git commit -m "feat: deskripsi fitur baru"
-```
-
-Checklist PR fitur:
-- [ ] Ada issue/diskusi sebelumnya untuk fitur ini
-- [ ] Dokumentasi diupdate jika perlu
-- [ ] Sudah ditest secara manual
+- Prior issue or discussion exists
+- Documentation updated if needed
+- Manually tested
 
 ---
 
 ## Code Style
 
 ### Python (TUI/Core)
-- Ikuti PEP 8
-- Gunakan type hints
-- Docstring untuk fungsi publik
-- Nama variabel deskriptif
+
+- Follow PEP 8
+- Use type hints
+- Docstrings for public functions
+- Descriptive variable names
 
 ### Bash (build scripts)
-- `set -e` di awal script
-- Quote semua variabel: `"$VAR"` bukan `$VAR`
-- Fungsi dengan nama deskriptif
-- Komentar untuk bagian kompleks
-- Gunakan `apt-get` bukan `apt` di dalam script
+
+- `set -e` (or `set -uo pipefail`) at the top
+- Quote all variables: `"$VAR"` not `$VAR`
+- Descriptive function names
+- Comments for complex sections
+- Use `apt-get` instead of `apt` in scripts
 
 ---
 
 ## Review Process
 
-Setelah PR dibuat:
+1. CI runs automatically within minutes
+2. Maintainer reviews within 1 to 3 days
+3. Address review comments and push again
+4. After approval — merge
 
-1. **CI otomatis** berjalan dalam beberapa menit
-2. **Maintainer** akan review dalam 1-3 hari
-3. Mungkin ada request for changes — perbaiki dan push ulang
-4. Setelah approved → Merge
-
-Tips agar PR cepat di-review:
-- PR kecil dan fokus (satu hal per PR)
-- Deskripsi PR jelas
-- Semua CI check harus hijau
-- Respond to review comments dengan cepat
+To speed up review: keep PRs small and focused, write a clear description, ensure all CI checks are green, and respond to review comments promptly.
 
 ---
 
-## Lihat Juga
+## See Also
 
-- [How to Upload a Package](How-to-Upload-a-Package) — khusus untuk menambah package
-- [Code of Conduct](Code-of-Conduct) — aturan komunitas
-- [Governance](Governance) — struktur keputusan proyek
+- [How to Upload a Package](How-to-Upload-a-Package)
+- [Code of Conduct](Code-of-Conduct)
+- [Governance](Governance)

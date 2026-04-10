@@ -1,194 +1,174 @@
-# 🏗️ Architecture Overview
+# Architecture Overview
 
-Penjelasan teknis cara kerja internal Termux App Store.
-
----
-
-## Gambaran Umum
-
-```
-┌────────────────────────────────────────────────────────┐
-│                  Termux App Store                      │
-├────────────────────────┬───────────────────────────────┤
-│     TUI Interface      │       CLI Interface           │
-│  (Textual / Python)    │   (argparse / shell)          │
-├────────────────────────┴───────────────────────────────┤
-│                    Core Engine                         │
-│  • Package Scanner    • Metadata Parser                │
-│  • Version Checker    • Dependency Resolver            │
-│  • Status Badge       • Self-Healing Path Resolver     │
-├────────────────────────────────────────────────────────┤
-│                  Build System                          │
-│              build-package.sh                          │
-│  • Download Source    • SHA256 Verify                  │
-│  • apt-get deps       • Build & Install                │
-│  • Progress Log       • Error Handling                 │
-├────────────────────────────────────────────────────────┤
-│               Package Repository                       │
-│              packages/<name>/build.sh                  │
-└────────────────────────────────────────────────────────┘
-```
+Technical explanation of how Termux App Store works internally.
 
 ---
 
-## Alur Kerja Lengkap
-
-### 1. Startup
+## High-Level Overview
 
 ```
-termux-app-store (binary / python)
-        │
-        ▼
++--------------------------------------------------+
+|                Termux App Store                  |
++------------------------+-------------------------+
+|      TUI Interface     |      CLI Interface      |
+|   (Textual / Python)   |  (argparse / shell)     |
++------------------------+-------------------------+
+|                  Core Engine                     |
+|  Package Scanner    Metadata Parser              |
+|  Version Checker    Dependency Resolver          |
+|  Status Badge       Self-Healing Path Resolver   |
++--------------------------------------------------+
+|                 Build System                     |
+|             build-package.sh                     |
+|  Download Source    SHA256 Verify                |
+|  apt-get deps       Build and Install            |
+|  Progress Log       Error Handling               |
++--------------------------------------------------+
+|              Package Repository                  |
+|             packages/<n>/build.sh                |
++--------------------------------------------------+
+```
+
+---
+
+## Startup Flow
+
+```
+termux-app-store (binary or Python)
+        |
 Self-Healing Path Resolver
-  Cari folder termux-app-store/packages/
-  dari berbagai kemungkinan lokasi
-        │
-        ▼
+  Locate the packages/ directory from multiple candidate paths
+        |
 Package Scanner
-  Scan semua subfolder di packages/
-  Baca setiap build.sh
-        │
-        ▼
+  Scan all subdirectories in packages/
+  Read each build.sh
+        |
 Metadata Parser
-  Extract: NAME, VERSION, DESCRIPTION,
-           DEPENDS, HOMEPAGE, dll
-        │
-        ▼
+  Extract: NAME, VERSION, DESCRIPTION, DEPENDS, HOMEPAGE
+        |
 Version Checker
-  Bandingkan TERMUX_PKG_VERSION
-  dengan versi yang terinstall di sistem
-        │
-        ▼
+  Compare TERMUX_PKG_VERSION with the installed version
+        |
 Status Badge Generator
   Assign: NEW / UPDATE / INSTALLED / UNSUPPORTED
-        │
-        ▼
+        |
 TUI / CLI Renderer
-  Tampilkan hasil ke pengguna
+  Display results to the user
 ```
 
 ---
 
-### 2. Alur Install Package
+## Install Flow
 
 ```
-User: termux-app-store install baxter
-        │
-        ▼
+termux-app-store install baxter
+        |
 Read packages/baxter/build.sh
-        │
-        ▼
+        |
 Dependency Check
-  Untuk setiap item di TERMUX_PKG_DEPENDS:
-    - Cek apakah sudah terinstall
-    - Jika belum → apt-get install
-        │
-        ▼
+  For each item in TERMUX_PKG_DEPENDS:
+    Check if already installed
+    If not -> apt-get install
+        |
 Download Source
-  curl -L TERMUX_PKG_SRCURL → source.tar.gz
-        │
-        ▼
+  curl -L TERMUX_PKG_SRCURL -> source.tar.gz
+        |
 SHA256 Verification
   sha256sum source.tar.gz == TERMUX_PKG_SHA256?
-  Tidak cocok → abort dengan error
-        │
-        ▼
+  Mismatch -> abort
+        |
 build-package.sh
-  Extract → Configure → Make → Install
-        │
-        ▼
+  Extract -> Install -> Package as .deb -> Install .deb
+        |
 Post-install Verification
-  Cek apakah binary/tool berhasil terinstall
-        │
-        ▼
-Done ✓
+  Confirm binary is accessible in PATH
+        |
+Done
 ```
 
 ---
 
-## Struktur File & Folder
+## File and Folder Structure
 
 ```
 termux-app-store/
-│
-├── termux-app-store.py      ← Entry point utama (Python/Textual)
-│
-├── packages/                ← Repository semua package
-│   ├── baxter/
-│   │   └── build.sh
-│   ├── zora/
-│   │   └── build.sh
-│   └── .../
-│
-├── build-package.sh         ← Build engine utama
-├── install.sh               ← Installer TAS sendiri
-├── uninstall.sh             ← Uninstaller TAS
-├── tasctl                   ← CLI manager untuk TAS itu sendiri
-├── termux-build             ← Validation tool (read-only)
-│
-├── template/
-│   └── build.sh             ← Template untuk package baru
-│
-├── tools/                   ← Internal helper scripts
-│
-├── ci/                      ← Script untuk CI pipeline
-│
-├── .github/
-│   ├── workflows/           ← GitHub Actions
-│   ├── ISSUE_TEMPLATE/      ← Template issue
-│   └── PULL_REQUEST_TEMPLATE.md
-│
-└── .circleci/               ← CircleCI config
-    └── config.yml
+|
++-- termux-app-store.py      Entry point (Python/Textual)
+|
++-- packages/                Package repository
+|   +-- baxter/
+|   |   +-- build.sh
+|   +-- zora/
+|       +-- build.sh
+|
++-- build-package.sh         Main build engine
++-- install.sh               TAS installer
++-- uninstall.sh             TAS uninstaller
++-- tasctl                   TAS management CLI
++-- termux-build             Validation and creation tool
++-- guidebook.py             Interactive bilingual guidebook
+|
++-- template/
+|   +-- build.sh             Template for new packages
+|
++-- tools/                   Internal helper scripts
+|   +-- termux-build-init.sh
+|   +-- termux-build-lint.sh
+|   +-- termux-build-check-pr.sh
+|   +-- termux-build-doctor.sh
+|   +-- termux-build-suggest.sh
+|   +-- termux-build-explain.sh
+|   +-- termux-build-template.sh
+|   +-- termux-build-guide.sh
+|   +-- termux-build-create.sh
+|
++-- ci/                      CI pipeline scripts
++-- .github/
+    +-- workflows/           GitHub Actions
+    +-- ISSUE_TEMPLATE/
+    +-- PULL_REQUEST_TEMPLATE.md
 ```
 
 ---
 
 ## Self-Healing Path Resolver
 
-Salah satu fitur penting TAS adalah kemampuan menemukan folder `packages/` meski dipindahkan.
+TAS locates its `packages/` directory even when moved or renamed:
 
 ```python
-# Pseudocode Self-Healing Path Resolver
 SEARCH_PATHS = [
     script_dir / "packages",
     script_dir / ".." / "packages",
     home / "termux-app-store" / "packages",
-    prefix / "share" / "termux-app-store" / "packages",
-    "/data/data/com.termux/files/home/termux-app-store/packages",
+    prefix / "lib" / ".tas" / "packages",
+    "/data/data/com.termux/files/usr/lib/.tas/packages",
 ]
 
 for path in SEARCH_PATHS:
     if path.exists():
         return path
-
-raise PackagesNotFoundError("Folder packages/ tidak ditemukan")
 ```
 
 ---
 
 ## Metadata Parser
 
-Membaca variabel dari `build.sh` tanpa mengeksekusi script:
+Reads variables from `build.sh` statically, without executing the script:
 
 ```python
-# Pseudocode Metadata Parser
 def parse_build_sh(path):
     metadata = {}
     with open(path) as f:
         for line in f:
-            # Match: TERMUX_PKG_VERSION="1.2.4"
-            match = re.match(r'TERMUX_PKG_(\w+)="?([^"]*)"?', line)
+            match = re.match(r'TERMUX_PKG_(\w+)=\"?([^\"]*)\"?', line)
             if match:
                 key = match.group(1)
-                value = match.group(2)
-                # Resolve variables: ${TERMUX_PKG_VERSION}
-                value = resolve_vars(value, metadata)
+                value = resolve_vars(match.group(2), metadata)
                 metadata[key] = value
     return metadata
 ```
 
-> **Penting:** Metadata dibaca secara **static** (tidak dieksekusi), sehingga aman dan tidak ada side effect.
+No shell execution means no side effects and no security risk.
 
 ---
 
@@ -196,7 +176,6 @@ def parse_build_sh(path):
 
 ```python
 def get_status(pkg_name, pkg_version, depends):
-    # Cek UNSUPPORTED dulu
     for dep in depends:
         if not is_available_in_termux(dep):
             return "UNSUPPORTED"
@@ -204,7 +183,6 @@ def get_status(pkg_name, pkg_version, depends):
     installed = get_installed_version(pkg_name)
 
     if installed is None:
-        # Cek apakah package baru (< 7 hari)
         if days_since_added(pkg_name) < 7:
             return "NEW"
         return "AVAILABLE"
@@ -217,42 +195,49 @@ def get_status(pkg_name, pkg_version, depends):
 
 ---
 
+## Concurrency Model
+
+- The UI runs in the main async event loop (Textual)
+- Builds run in background threads
+- Thread-to-UI communication uses `call_from_thread()`
+- Only one install is allowed at a time to prevent state corruption
+
+---
+
 ## CI/CD Pipeline
 
 ```
-Push / PR ke master
-        │
-        ├── GitHub Actions (build.yml)
-        │       │
-        │       ├── Lint semua changed packages
-        │       ├── Validate build.sh format
-        │       └── Report hasil ke PR
-        │
-        └── CircleCI (.circleci/config.yml)
-                │
-                ├── Run ./termux-build check-pr
-                ├── Integration test
-                └── Code coverage (Codecov)
+Push or PR to master
+        |
+        +-- GitHub Actions (build.yml)
+        |       |
+        |       +-- Lint changed packages
+        |       +-- Validate build.sh format
+        |       +-- CLI behavior checks
+        |       +-- Code coverage (Codecov)
+        |
+        +-- Auto-update package index (update_index.yml)
 ```
 
 ---
 
-## Teknologi yang Digunakan
+## Technology Stack
 
-| Komponen | Teknologi |
+| Component | Technology |
 |---|---|
-| TUI Framework | [Textual](https://github.com/Textualize/textual) (Python) |
+| TUI Framework | Textual (Python) |
 | CLI | Python argparse |
 | Build Engine | Bash shell script |
 | Binary Packaging | PyInstaller / Nuitka |
-| CI/CD | GitHub Actions + CircleCI |
+| Package Manager | pip (PyPI) |
+| CI/CD | GitHub Actions |
 | Code Coverage | Codecov |
 | Package Validation | termux-build (Bash) |
 
 ---
 
-## Lihat Juga
+## See Also
 
-- [Build System](Build-System) — detail cara kerja `build-package.sh`
-- [Binary Release](Binary-Release) — proses build binary
-- [tasctl Reference](tasctl-Reference) — manajemen instalasi TAS
+- [Build System](Build-System)
+- [Binary Release](Binary-Release)
+- [tasctl Reference](tasctl-Reference)

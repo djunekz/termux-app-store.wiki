@@ -1,139 +1,150 @@
-# 🚀 Installation
+# Installation
 
-Panduan lengkap instalasi Termux App Store di perangkat Android kamu.
+Complete installation guide for Termux App Store on Android with Termux.
 
 ---
 
-## Prasyarat
+## Requirements
 
-Sebelum install, pastikan kamu sudah punya:
-
-| Prasyarat | Versi Minimum | Cara Cek |
+| Requirement | Minimum Version | How to Check |
 |---|---|---|
-| Termux | Terbaru (F-Droid) | `termux-info` |
+| Termux | Latest (F-Droid) | `termux-info` |
 | Python | 3.8+ | `python --version` |
 | curl | Any | `curl --version` |
 | git | Any | `git --version` |
 
-> ⚠️ **Gunakan Termux dari F-Droid**, bukan dari Google Play Store. Versi Play Store sudah tidak diupdate.
+Use Termux from **F-Droid**, not from the Google Play Store. The Play Store version is no longer maintained.
 
 ---
 
-## Metode 1 — Installer Otomatis (Disarankan)
+## Method 1 — pip (Recommended)
 
-Cara tercepat dan paling mudah:
+The simplest and most reliable method:
+
+```bash
+pkg install python
+pip install termux-app-store
+```
+
+After installation, run:
+
+```bash
+termux-app-store        # Open TUI
+termux-app-store -h     # Show CLI help
+```
+
+---
+
+## Method 2 — Automatic Installer Script
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/djunekz/termux-app-store/main/install.sh | bash
 ```
 
-Script akan otomatis:
-1. Mengecek dependensi
-2. Download Termux App Store
-3. Setup PATH
-4. Verifikasi instalasi
-
-Setelah selesai, langsung jalankan:
-
-```bash
-termux-app-store
-```
+The script automatically:
+1. Checks dependencies
+2. Downloads Termux App Store
+3. Sets up PATH
+4. Verifies the installation
 
 ---
 
-## Metode 2 — Manual via Git
+## Method 3 — Manual via Git
 
-Cocok jika kamu ingin kontrol penuh atau ingin berkontribusi:
+Suitable if you want full control or plan to contribute:
 
 ```bash
-# 1. Clone repo
-git clone https://github.com/djunekz/termux-app-store.git
+git clone https://github.com/djunekz/termux-app-store
 cd termux-app-store
+./tasctl install
+```
 
-# 2. Install dependensi Python
-pip install -r requirements.txt
+Or run directly from source:
 
-# 3. Jalankan langsung
+```bash
+git clone https://github.com/djunekz/termux-app-store
+cd termux-app-store
+pip install textual
 python termux-app-store.py
-
-# 4. (Opsional) Setup alias supaya bisa dipanggil dari mana saja
-echo 'alias termux-app-store="python ~/termux-app-store/termux-app-store.py"' >> ~/.bashrc
-source ~/.bashrc
 ```
 
 ---
 
-## Metode 3 — Binary Release
+## Method 4 — Binary Release
 
-Download binary yang sudah dikompilasi, tidak butuh Python:
+Download a precompiled binary that does not require Python:
 
 ```bash
-# 1. Lihat release terbaru di:
-# https://github.com/djunekz/termux-app-store/releases
-
-# 2. Download binary sesuai arsitektur kamu
 ARCH=$(uname -m)
-echo "Arsitektur kamu: $ARCH"
-
-# 3. Download (sesuaikan versi)
 curl -L "https://github.com/djunekz/termux-app-store/releases/latest/download/termux-app-store-${ARCH}" \
   -o termux-app-store
-
-# 4. Beri izin eksekusi
 chmod +x termux-app-store
-
-# 5. Pindah ke PATH
 mv termux-app-store $PREFIX/bin/
-
-# 6. Jalankan
 termux-app-store
 ```
 
-> 💡 Tidak tahu arsitektur kamu? Jalankan `uname -m` untuk cek.
+Not sure of your architecture? Run `uname -m` to check.
 
 ---
 
-## Verifikasi Instalasi
+## File Locations After Install
 
-Setelah install, verifikasi dengan:
+| Path | Description |
+|---|---|
+| `$PREFIX/bin/termux-app-store` | Main executable symlink |
+| `$PREFIX/lib/.tas/` | Installation directory |
+| `$PREFIX/lib/.tas/packages/` | Package definitions |
+| `$PREFIX/lib/.tas/build-package.sh` | Build engine |
+| `$PREFIX/lib/.tas/tools/` | Helper tools including termux-build |
+
+---
+
+## Verify the Installation
 
 ```bash
-# Cek versi
 termux-app-store version
-
-# Cek bantuan
 termux-app-store help
-
-# Cek list package (harus muncul daftar package)
 termux-app-store list
 ```
 
 ---
 
-## Verifikasi SHA256 (Untuk Binary)
+## Verify SHA256 (Binary Only)
 
-Selalu verifikasi checksum binary sebelum menjalankan:
+Always verify the checksum before running a downloaded binary:
 
 ```bash
-# Download SHA256SUMS dari release
 curl -L https://github.com/djunekz/termux-app-store/releases/latest/download/SHA256SUMS -o SHA256SUMS
-
-# Verifikasi
 sha256sum -c SHA256SUMS
 ```
 
-Output `OK` berarti binary tidak dimodifikasi.
+An `OK` result means the binary has not been tampered with.
 
 ---
 
-## Setelah Instalasi
+## Install Troubleshooting
 
-- Jalankan `termux-app-store` untuk membuka TUI
-- Baca [Quick Start](Quick-Start) untuk panduan pertama kali
-- Lihat [CLI Reference](CLI-Reference) untuk semua perintah
+| Error | Fix |
+|---|---|
+| `command not found: termux-app-store` | Restart Termux or run `hash -r` |
+| `Permission denied` | `chmod +x $PREFIX/bin/termux-app-store` |
+| `ModuleNotFoundError: textual` | `pip install textual` |
+| `Unsupported architecture` | Check with `uname -m` |
 
 ---
 
-## Masalah saat Install?
+## After Installation
 
-Lihat [Troubleshooting](Troubleshooting) atau buka [Issue](https://github.com/djunekz/termux-app-store/issues).
+- Run `termux-app-store` to open the TUI
+- Read [Quick Start](Quick-Start) for first steps
+- See [CLI Reference](CLI-Reference) for all commands
+- Use `tasctl doctor` to verify the environment
+
+---
+
+## See Also
+
+- [Quick Start](Quick-Start)
+- [Uninstallation](Uninstallation)
+- [tasctl Reference](tasctl-Reference)
+- [Troubleshooting](Troubleshooting)
