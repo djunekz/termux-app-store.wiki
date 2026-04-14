@@ -1,6 +1,6 @@
 # Termux App Store — Wiki
 
-Welcome to the official wiki for **Termux App Store** — the offline-first, source-based TUI and CLI package manager built natively for Termux.
+Welcome to the official wiki for <a href="https://djunekz.github.io/termux-app-store">**Termux App Store**</a> — the offline-first, source-based TUI and CLI package manager built natively for Termux.
 
 ---
 
@@ -63,32 +63,46 @@ Welcome to the official wiki for **Termux App Store** — the offline-first, sou
 
 ## Quick Reference
 
+### Install via pip (recommended)
 ```bash
-# Install via pip (recommended)
 pip install termux-app-store
+```
 
-# Install via script
-curl -fsSL https://raw.githubusercontent.com/djunekz/termux-app-store/main/install.sh | bash
+### Install via script
+```bash
+curl -fsSL https://raw.githubusercontent.com/djunekz/termux-app-store/main/tasctl | bash -s install
+```
 
-# Open TUI
+### Open TUI
+```bash
 termux-app-store
+```
 
-# List all packages
+### List all packages
+```bash
 termux-app-store list
+```
 
-# Install a package
+### Install a package
+```bash
 termux-app-store install <package-name>
+```
 
-# Auto-generate build.sh from a GitHub repo
+### Auto-generate build.sh from a GitHub repo
+```bash
 ./termux-build init https://github.com/user/repo
+```
 
-# Manage TAS itself
+### Manage TAS itself
+```bash
 tasctl install
 tasctl update
 tasctl doctor
+```
 
-# Open the interactive guidebook
-python3 guidebook.py
+### Open the interactive guidebook
+```bash
+python guidebook.py
 ```
 
 ---
