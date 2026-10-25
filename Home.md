@@ -1,125 +1,127 @@
-# Termux App Store — Wiki
+# Termux App Store Wiki
 
-Welcome to the official wiki for <a href="https://djunekz.github.io/termux-app-store">**Termux App Store**</a> — the offline-first, source-based TUI and CLI package manager built natively for Termux.
+**Termux App Store** is a TUI and CLI package manager for [Termux](https://github.com/termux/termux-app) on Android. Browse community tools, install pre-built `.deb` packages that are checked against a SHA256 checksum, or build them from source with a `build.sh` recipe. No root, no account, no telemetry.
+
+> [!NOTE]
+> This wiki applies to **v0.9.1 and later**. Termux App Store is an independent project and is not affiliated with the official Termux project.
 
 ---
 
-## Wiki Index
+## Start Here
+
+| I want to... | Go to |
+|---|---|
+| Install the app | [Installation](Installation) |
+| Try it in a few minutes | [Quick Start](Quick-Start) |
+| Look up a command | [CLI Reference](CLI-Reference) |
+| Install, update or remove packages | [Package Management](Package-Management) |
+| Add my own tool to the store | [How to Upload a Package](How-to-Upload-a-Package) |
+| Fix a problem | [Troubleshooting](Troubleshooting) |
+| Understand how downloads are verified | [SHA256 Verification](SHA256-Verification) |
+
+---
+
+## Install in Three Lines
+
+```bash
+pkg install python
+pip install termux-app-store
+termux-app-store
+```
+
+`tas` is a shorthand for `termux-app-store`. Other install methods are described in [Installation](Installation).
+
+---
+
+## How an Install Works
+
+```text
+termux-app-store install <package>
+        |
+        v
+  cached .deb?  --yes-->  verify SHA256  -->  dpkg -i
+        | no
+        v
+  download from the fastest mirror
+  (Cloudflare CDN, GitHub Pages, jsDelivr)
+        |
+        v
+  verify SHA256 for your CPU architecture  -->  cache for 7 days  -->  dpkg -i
+```
+
+If no verified binary exists for your package and architecture, or you ask for it with `fix-install`, the package is built from source using its `build.sh`. See [Package Management](Package-Management).
+
+---
+
+## All Pages
 
 ### Getting Started
 
-| Page | Description |
+| Page | What it covers |
 |---|---|
-| [Installation](Installation) | How to install Termux App Store |
-| [Quick Start](Quick-Start) | First steps and a quick overview |
-| [Uninstallation](Uninstallation) | How to cleanly remove TAS |
+| [Installation](Installation) | Requirements, three install methods, file locations |
+| [Quick Start](Quick-Start) | First steps in five minutes |
+| [Uninstallation](Uninstallation) | Remove the app, the APT repository and the cache |
 
-### Usage
+### Using It
 
-| Page | Description |
+| Page | What it covers |
 |---|---|
-| [TUI Guide](TUI-Guide) | Full guide to the TUI interface |
-| [CLI Reference](CLI-Reference) | All CLI commands with examples |
-| [Package Management](Package-Management) | Browse, install, update, and upgrade packages |
+| [TUI Guide](TUI-Guide) | The interactive interface |
+| [CLI Reference](CLI-Reference) | Every command, alias and environment variable |
+| [Package Management](Package-Management) | Install, upgrade, uninstall, cache and mirrors |
 
 ### Packages and Contributing
 
-| Page | Description |
+| Page | What it covers |
 |---|---|
-| [Package Structure](Package-Structure) | Required structure for every package |
-| [How to Upload a Package](How-to-Upload-a-Package) | Submit your tool to the store |
-| [Build Script Reference](Build-Script-Reference) | All `build.sh` variables explained |
-| [termux-build Tool](termux-build-Tool) | Validation and lint tool guide |
+| [Package Structure](Package-Structure) | What every package must contain |
+| [How to Upload a Package](How-to-Upload-a-Package) | Submit your tool |
+| [Build Script Reference](Build-Script-Reference) | `build.sh` variables |
+| [termux-build Tool](termux-build-Tool) | Create, lint and review packages |
 
-### Architecture and Technical
+### Under the Hood
 
-| Page | Description |
+| Page | What it covers |
 |---|---|
-| [Architecture Overview](Architecture-Overview) | How TAS works internally |
+| [Architecture Overview](Architecture-Overview) | Components, data flow and CI |
 | [Build System](Build-System) | How `build-package.sh` works |
-| [Binary Release](Binary-Release) | Multi-architecture binary build process |
-| [tasctl Reference](tasctl-Reference) | TAS installation manager guide |
+| [Binary Release](Binary-Release) | How pre-built packages are produced |
+| [tasctl Reference](tasctl-Reference) | The installation controller |
 
 ### Security and Privacy
 
-| Page | Description |
+| Page | What it covers |
 |---|---|
-| [Security Policy](Security-Policy) | Project security policy |
-| [Privacy Policy](Privacy-Policy) | Privacy commitment and zero telemetry |
-| [SHA256 Verification](SHA256-Verification) | How to verify binary checksums |
+| [Security Policy](Security-Policy) | Reporting, signing key and trust model |
+| [SHA256 Verification](SHA256-Verification) | What is checked, and what is not |
+| [Privacy Policy](Privacy-Policy) | What the project collects (nothing) |
 
 ### Community
 
-| Page | Description |
+| Page | What it covers |
 |---|---|
-| [Contributing Guide](Contributing-Guide) | Full contribution guide |
+| [Contributing Guide](Contributing-Guide) | How to contribute |
 | [Code of Conduct](Code-of-Conduct) | Community standards |
-| [Governance](Governance) | Project decision structure |
-| [FAQ](FAQ) | Frequently asked questions |
-| [Troubleshooting](Troubleshooting) | Solutions to common problems |
+| [Governance](Governance) | How decisions are made |
+| [FAQ](FAQ) | Common questions |
+| [Troubleshooting](Troubleshooting) | Fix common problems |
 | [Changelog](Changelog) | Version history |
 
 ---
 
-## Quick Reference
+## Principles
 
-### Install via pip (recommended)
-```bash
-pip install termux-app-store
-```
+- **Local first.** Installs run on your device, under your control.
+- **Transparent.** Every package is a readable `build.sh` recipe.
+- **Verified.** Downloads are refused without a trusted SHA256 checksum.
+- **Private.** No account, no tracking, no telemetry.
 
-### Install via script
-```bash
-curl -fsSL https://raw.githubusercontent.com/djunekz/termux-app-store/main/tasctl | bash -s install
-```
-
-### Open TUI
-```bash
-termux-app-store
-```
-
-### List all packages
-```bash
-termux-app-store list
-```
-
-### Install a package
-```bash
-termux-app-store install <package-name>
-```
-
-### Auto-generate build.sh from a GitHub repo
-```bash
-./termux-build init https://github.com/user/repo
-```
-
-### Manage TAS itself
-```bash
-tasctl install
-tasctl update
-tasctl doctor
-```
-
-### Open the interactive guidebook
-```bash
-python guidebook.py
-```
+> [!IMPORTANT]
+> SHA256 detects corrupted or mismatched files. It is an integrity check, not a publisher signature, and it does not prove that a tool is safe. Read a package's `build.sh` before you install it.
 
 ---
 
-## Project Philosophy
+[Repository](https://github.com/djunekz/termux-app-store) · [Releases](https://github.com/djunekz/termux-app-store/releases) · [Issues](https://github.com/djunekz/termux-app-store/issues) · [Discussions](https://github.com/djunekz/termux-app-store/discussions) · [Sponsor](https://saweria.co/redHh)
 
-> *"Local first. Control over convenience. Transparency over magic."*
-
-- **Offline-first** — manage packages without a network connection
-- **Source-based** — you see exactly what runs on your device
-- **Privacy-first** — no account, no telemetry, no tracking
-- **Community-driven** — built for and by the Termux community
-
----
-
-## Maintainer
-
-**Djunekz** — [github.com/djunekz](https://github.com/djunekz)
-
-© Termux App Store — MIT License
+Maintained by [@djunekz](https://github.com/djunekz) · MIT License

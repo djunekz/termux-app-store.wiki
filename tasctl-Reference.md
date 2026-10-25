@@ -1,117 +1,120 @@
 # tasctl Reference
 
-Complete guide to `tasctl` — the tool for managing Termux App Store itself.
+`tasctl` is the controller for Termux App Store. It installs, updates and removes the app, manages the signed APT repository, and runs diagnostics.
 
----
-
-## What is tasctl?
-
-`tasctl` manages **Termux App Store as an application** — not the packages inside it. Use it to install, update, uninstall, and diagnose TAS.
-
-The distinction:
-- `termux-app-store` — manages packages in the store
-- `tasctl` — manages TAS itself
+```bash
+tasctl <command>
+```
 
 ---
 
 ## Commands
 
-### `install`
-
-Installs the latest version of Termux App Store.
-
-```bash
-./tasctl install
-# or if tasctl is in PATH:
-tasctl install
-```
-
-What it does:
-1. Fetches the latest release from GitHub
-2. Detects CPU architecture automatically
-3. Downloads the correct binary
-4. Copies `packages/`, `tools/`, and `build-package.sh` from the repo
-5. Creates the wrapper symlink at `$PREFIX/bin/termux-app-store`
+| Command | Description |
+|---|---|
+| `install` | Install Termux App Store |
+| `update` | Update to the latest version |
+| `uninstall` | Remove Termux App Store |
+| `install-repo` | Add the signed APT repository only |
+| `uninstall-repo` | Remove the APT repository only |
+| `doctor` | Diagnose the environment |
+| `self-update` | Update `tasctl` itself |
+| `help` | Show the built-in help |
 
 ---
 
-### `update`
+## Where tasctl Comes From
 
-Updates Termux App Store to the latest version.
+`tasctl` is installed by Method 2 (`tasctl install`) and Method 3 (`install.sh`) of the [Installation](Installation) page, which link it into `$PREFIX/bin`. A pip install does not include it.
 
-```bash
-tasctl update
-```
-
----
-
-### `uninstall`
-
-Removes Termux App Store cleanly.
-
-```bash
-tasctl uninstall
-```
-
-Removes:
-- `$PREFIX/bin/termux-app-store` symlink
-- `$PREFIX/lib/.tas/` directory
-
-Does not remove:
-- `packages/` you created locally
-- Packages already installed via TAS
+> [!WARNING]
+> If you installed with pip, do not run `tasctl install` as well. That would create a second copy of the app. To add only the signed APT repository from a pip install, run:
+>
+> ```bash
+> curl -fsSL https://djunekz.github.io/termux-app-store/install-repo.py | python
+> ```
 
 ---
 
-### `doctor`
+## What `install` Does
 
-Diagnoses the TAS environment and reports any issues.
+1. Confirms that you are using the official source.
+2. Installs `git`, `python` and `textual` if missing.
+3. Makes a shallow clone in `$PREFIX/lib/.tas`.
+4. Adds the signed APT repository.
+5. Creates the launcher and links `tasctl` into `$PREFIX/bin`.
+
+An existing installation is moved to a backup folder named `.tas.bak.<timestamp>` before the new one is put in place.
+
+---
+
+## APT Repository Commands
+
+```bash
+tasctl install-repo
+tasctl uninstall-repo
+```
+
+`install-repo` downloads the signing key over HTTPS, checks that it is a single OpenPGP public key with the pinned fingerprint, and writes this entry:
+
+```text
+deb [signed-by=$PREFIX/etc/apt/keyrings/termux-app-store.gpg] https://djunekz.github.io/termux-app-store termux main
+```
+
+If the key cannot be downloaded or validated, nothing is added and there is no fallback to `trusted=yes`. An old entry that uses `trusted=yes` is detected and migrated. If `pkg update` fails after the repository is added, `tasctl` warns you and exits with status 1.
+
+Fingerprint:
+
+```text
+D39134A177717A5BEBEEAE7105D70CDBB6D80295
+```
+
+See [Security Policy](Security-Policy).
+
+---
+
+## Official Source Check
+
+`tasctl` stops if it is run from a fork or a renamed copy. Only `help` is exempt. This protects you from running a modified controller that pretends to be the official one.
+
+---
+
+## Diagnose
 
 ```bash
 tasctl doctor
 ```
 
-Checks:
-- CPU architecture and binary compatibility
-- Python and pip availability
-- Textual (TUI framework) installed
-- curl availability
-- TAS installation status (binary, source, or unknown)
-- `TERMUX_APP_STORE_HOME` in the wrapper script
-- `packages/` directory presence
-
----
-
-### `self-update`
-
-Updates the `tasctl` script itself from the latest version on GitHub.
+From a clone you can also run the full diagnostic tool:
 
 ```bash
-tasctl self-update
+python3 doctor.py
+python3 doctor.py --fix
+python3 doctor.py --pkg <package>
+python3 doctor.py --brief
+python3 doctor.py --json
 ```
 
----
-
-### `help`
-
-Shows usage information.
-
-```bash
-tasctl help
-```
+| Option | Effect |
+|---|---|
+| none | Full environment diagnosis |
+| `--fix` | Diagnose and apply fixes where possible |
+| `--pkg <name>` | Deep check of one package's `build.sh` |
+| `--brief` | One line per check |
+| `--json` | Machine-readable output for CI and scripts |
 
 ---
 
-## Usage Notes
+## Files
 
-- `tasctl` can be run from inside or outside the `termux-app-store` directory
-- If something behaves unexpectedly, run `tasctl doctor` before reporting a bug
-- The `tasctl` script self-updates independently from TAS itself
+| Item | Location |
+|---|---|
+| Installation folder | `$PREFIX/lib/.tas/` |
+| Install record | `$PREFIX/lib/.tas/.installed` |
+| Controller | `$PREFIX/bin/tasctl` |
+| APT entry | `$PREFIX/etc/apt/sources.list.d/tas.list` |
+| APT key | `$PREFIX/etc/apt/keyrings/termux-app-store.gpg` |
 
 ---
 
-## See Also
-
-- [Installation](Installation)
-- [Uninstallation](Uninstallation)
-- [Architecture Overview](Architecture-Overview)
+Related: [Installation](Installation) · [Uninstallation](Uninstallation) · [Troubleshooting](Troubleshooting)

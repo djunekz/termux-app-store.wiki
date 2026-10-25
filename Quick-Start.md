@@ -1,139 +1,89 @@
 # Quick Start
 
-A fast introduction to get productive with Termux App Store immediately.
+From zero to your first installed package in about five minutes.
 
 ---
 
-## Step 1 — Install
-
-The recommended method is via pip:
+## 1. Install the App
 
 ```bash
 pkg install python
 pip install termux-app-store
 ```
 
-Alternatively, install via script:
+Other methods are in [Installation](Installation).
+
+## 2. Check That It Works
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/djunekz/termux-app-store/main/install.sh | bash
+termux-app-store version
 ```
 
-Or clone manually:
+## 3. Refresh the Package Index
 
 ```bash
-git clone https://github.com/djunekz/termux-app-store
-cd termux-app-store
-./tasctl install
+termux-app-store update
 ```
 
----
-
-## Step 2 — Open the TUI
-
-```bash
-termux-app-store
-```
-
-The TUI shows a package list on the left and a detail panel on the right. Navigate with arrow keys or touch. Status badges indicate the state of each package:
-
-- `NEW` — recently added (under 7 days)
-- `UPDATE` — a newer version is available
-- `INSTALLED` — installed and up to date
-- `UNSUPPORTED` — a dependency is not available in Termux
-
----
-
-## Step 3 — Browse Packages
-
-Inside the TUI, type any keyword to filter the list in real time.
-
-Via CLI:
+## 4. Find a Package
 
 ```bash
 termux-app-store list
-termux-app-store show baxter
+termux-app-store search python
+termux-app-store show tdoc
 ```
 
----
+`list` shows every package with its status. `show` prints the details of one package.
 
-## Step 4 — Install a Package
+## 5. Install It
 
 ```bash
-termux-app-store install baxter
-# Short form:
-termux-app-store i baxter
+termux-app-store install tdoc
 ```
 
----
-
-## Step 5 — Update Packages
+The default is a **fast install**: a pre-built `.deb` is downloaded from the fastest mirror, checked against its SHA256 checksum and installed with `dpkg`. You can install several packages at once:
 
 ```bash
-# Update all installed packages
+termux-app-store install tdoc ttyper aichat
+```
+
+## 6. Keep Everything Up to Date
+
+```bash
+termux-app-store update
 termux-app-store upgrade
+```
 
-# Update one specific package
-termux-app-store upgrade baxter
+## 7. Remove a Package
+
+```bash
+termux-app-store uninstall tdoc
 ```
 
 ---
 
-## Common Commands
+## Prefer a Visual Interface?
 
-| Command | Function |
+Run the app without arguments, or use the shorthand:
+
+```bash
+termux-app-store
+tas
+```
+
+The TUI supports both keyboard and touchscreen. See the [TUI Guide](TUI-Guide).
+
+---
+
+## If Something Goes Wrong
+
+| Problem | Try |
 |---|---|
-| `termux-app-store` | Open TUI |
-| `termux-app-store list` | List all packages |
-| `termux-app-store show <pkg>` | Show package details |
-| `termux-app-store install <pkg>` | Install a package |
-| `termux-app-store upgrade` | Upgrade all packages |
-| `termux-app-store version` | Check TAS version |
-| `termux-app-store help` | Show all commands |
+| A fast install fails | `termux-app-store fix-install <package>` builds it from source |
+| A download is slow | `termux-app-store mirrors` shows which mirror is fastest |
+| A cached file looks bad | `termux-app-store cache clear` |
+| Anything else | [Troubleshooting](Troubleshooting) |
 
 ---
 
-## Manage TAS Itself
-
-Use `tasctl` to install, update, or remove Termux App Store as an application:
-
-```bash
-tasctl install      # Install TAS
-tasctl update       # Update TAS to latest
-tasctl uninstall    # Remove TAS
-tasctl doctor       # Diagnose environment
-```
-
----
-
-## Add a Package from a GitHub Repo
-
-The `termux-build init` command auto-detects a GitHub repository and generates a complete `build.sh`:
-
-```bash
-./termux-build init https://github.com/user/repo
-```
-
-It detects the build method, scans dependencies, computes SHA256, and optionally runs a test build.
-
----
-
-## Read the Guidebook
-
-An interactive terminal guidebook is included:
-
-```bash
-python3 guidebook.py
-```
-
-It covers installation, all tools, contributing, and more — in English or Indonesian.
-
----
-
-## Next Steps
-
-- [TUI Guide](TUI-Guide) — full TUI feature reference
-- [CLI Reference](CLI-Reference) — all CLI commands
-- [How to Upload a Package](How-to-Upload-a-Package) — share your tool
-- [tasctl Reference](tasctl-Reference) — manage TAS itself
-- [termux-build Tool](termux-build-Tool) — validate and create packages
+Next: [CLI Reference](CLI-Reference) · [Package Management](Package-Management) · [How to Upload a Package](How-to-Upload-a-Package)

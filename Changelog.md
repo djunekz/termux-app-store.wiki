@@ -1,138 +1,93 @@
 # Changelog
 
-Version history for Termux App Store.
-
-For the full and up-to-date changelog, see [CHANGELOG.md](https://github.com/djunekz/termux-app-store/blob/master/CHANGELOG.md) in the repository.
+Highlights of recent releases. The full list is on the [Releases page](https://github.com/djunekz/termux-app-store/releases), and every change is recorded in [CHANGELOG.md](https://github.com/djunekz/termux-app-store/blob/master/CHANGELOG.md).
 
 ---
 
-## Unreleased
+## v0.9.1 (20 October 2026)
 
-### Added
-- `termux-build init` — auto-detect a GitHub repo and generate a complete `build.sh` with dependency scanning, build method detection, SHA256 computation, and optional test build
-- Auto-generate `__init__.py` in Python package subdirectories to fix `ModuleNotFoundError`
-- Installer script detection: `install_Termux.sh`, `install.sh`, etc. are run automatically post-copy
-- Shell dependency scanning: detect binary requirements from `.sh` files, flag X11-only tools as incompatible
-- Description fallback: repos without a GitHub description default to `package-name — auto-packaged by termux-build-init`
-- `guidebook.py` — interactive bilingual terminal guidebook (English and Indonesian)
-- pip install support: `pip install termux-app-store`
+**Signed APT repository**
 
----
+- The APT repository is now signed (`InRelease` and `Release.gpg`) and clients verify it with `signed-by`.
+- The signing key fingerprint is pinned in `install-repo.py`, `tasctl` and `doctor.py`. A key that does not match is rejected.
+- `trusted=yes` is gone. Old entries are detected and migrated, and `doctor.py --fix` can do the migration.
+- The installed key is stored with mode `0600`.
+- The CI workflow fails instead of publishing an unsigned repository, and the package publish job re-signs after every build.
 
-## v0.2.4 — April 7, 2026
+**Fixes and cleanup**
 
-### Changed
-- Log message format in CLI updated
-- `build-package` repackaged for installer
-- Fixed `build-package` not found before install
-- Fixed installer bugs in TUI and CLI
-- Fixed version fetch
-- `termux-app-store update` now auto-updates core to source
-- Documentation formatting updated
-- Source version synced to `__init__.py` and `pyproject.toml`
-- Manual (git clone) and auto (pip install) installer support
+- Removed a cyclic import between the TUI, the CLI and the fast installer.
+- `install-repo.py` and `tasctl` now report a failed `pkg update` instead of announcing success.
+- Fixed a missing import in `guidebook.py`.
+- Resolved a batch of CodeQL findings (unused imports and variables, empty `except` blocks, a bare `except:`).
+- `import termux_app_store` no longer loads the TUI and `textual` up front.
 
 ---
 
-## v0.2.3 — April 6, 2026
+## v0.8.5 (20 October 2026)
 
-### Added
-- `pip install termux-app-store` support
-- Package `basic` v1.0.0 — Terminal learning simulator for beginners
-- Package `cybertuz` v1.0.1 — Educational learning platform for Termux
+**Security hardening of fast install**
 
-### Changed
-- `termux-app-store update` refreshes core from source
-- Package `tdoc` v1.0.5 -> v1.0.6
-- Package `basic` v1.0.0 -> v1.0.2
-- All policy-violating packages removed
+- A cached `.deb` is no longer accepted without a verified checksum.
+- A trusted checksum is fetched from the `gh-pages` branch when the index has none. Without one, the binary is refused.
+- Every index entry carries `recipe_sha256`, and recipes are downloaded only if they match it.
+- A downloaded `build-package.sh` is refused unless pinned. `build-package.sh` now ships inside the pip package.
+- Names, versions and architectures are validated before they are used in paths and URLs.
 
----
+**Project changes**
 
-## v0.1.7 — March 2, 2026
-
-### Added
-- Uninstall button in TUI
-- 15+ new packages including `bashxt`, `aura`, `tx`, `ani-cli`, `fd`, `lux`, `bower`, `infoooze`, `pnpm`, `sigit`, `tuifimanager`, `uv`, `zorabuilder`, and others
+- One shared module (`store_common.py`) replaced logic that was copied into the CLI, the TUI and the fast installer.
+- Workflows were hardened: minimal permissions, values passed through `env:`, actions pinned to commit SHAs.
+- Packages with offensive-only purposes were removed from the catalog.
+- Documentation wording was aligned with real behavior, and SHA256 is described as an integrity check.
+- `doctor.py` checks now run correctly, and `--fix` re-checks after applying a fix.
 
 ---
 
-## v0.1.6 — February 18, 2026
+## v0.4.5 (30 July 2026)
 
-### Added
-- `index.json` for index-based package discovery
-- `update_index` workflow
-- `package_manager` for index management
+- `bash -n` syntax checks and optional SHA256 pinning before running a downloaded `build-package.sh`.
+- Package name validation to close a path traversal.
+- A SHA256 is now required for every `.deb` download and cache hit.
+- Safer shell handling in `doctor.py` and `guidebook.py`.
 
-### Changed
-- New CLI interface for `termux-app-store`
-- Index-based package system
-- `update` and `upgrade` system
-- Auto install / update / uninstall via `tasctl`
-- CI/CD workflows: PR checker, lint checker, update log
+## v0.4.1 (15 May 2026)
 
----
+- Fixed the TUI install path, progress that moved backwards, and a blocking call in the event loop.
+- New progress bar with a working `MM:SS` countdown.
+- The package list no longer flickers when nothing changed.
 
-## v0.1.4 — February 13, 2026
+## v0.4.0 (12 May 2026)
 
-### Added
-- `termux-build create <package>` — easy package creation
-- `termux-build lint <package>` — validation checker
-- `termux-build doctor` — environment check
-- New TUI and CLI interface
-- Short CLI commands: `-h`, `-v`, `-i`, `-l`
+- **Fast install engine:** pre-built `.deb` packages from a mirror pool, a 7-day local cache and per-architecture SHA256.
+- New commands: `search`, `fix-install`, multi-package `install` and `uninstall`, `mirrors`, `cache info`, `cache clear`.
+- The `tas` shorthand.
+- The official-source check in `install.sh` and `tasctl`.
 
----
+## v0.3.0 (8 May 2026)
 
-## v0.1.2 — February 10, 2026
+See the [changelog entry](https://github.com/djunekz/termux-app-store/blob/v0.3.0/CHANGELOG.md).
 
-### Added
-- Binary releases for aarch64, arm, x86_64, i686, universal
-- SHA256SUMS for all binary releases
-- `tasctl` — CLI controller for managing TAS itself
-- `termux-build` validation tool
-- Package browser with search and live preview
-- Status badges: INSTALLED, NEW, UPDATE, UNSUPPORTED
-- Self-healing path resolver
-- Progress bar and live build log panel
-- `uninstall.sh`
+## v0.2.6 (23 April 2026)
 
----
+- New `termux-build init` command.
+- Textual updated to 8.2.3.
+- Many new packages.
 
-## v0.1.0 — February 2, 2026
+## v0.2.4 (6 April 2026)
 
-### Added
-- First TUI using Textual
-- Package browser with search and live preview
-- Install and update workflow using `build-package.sh`
-- Auto-detection of system architecture
-- Portable path resolver
-- Inline CSS (no external CSS dependency)
-- Community files: CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, PRIVACY
+- Fixes for the installer, the launcher and version fetching.
+- `termux-app-store update` can update the core from source.
+
+## v0.2.3 (5 April 2026)
+
+- Install with `pip install termux-app-store`.
+- Illegal packages removed.
+
+## v0.1.7 (1 March 2026)
+
+- Early release with the TUI, the CLI, an uninstall button and architecture detection.
 
 ---
 
-## v0.0.1 — January 2026
-
-### Initial
-- Internal prototype, local-only execution
-
----
-
-## Changelog Format
-
-Follows [Keep a Changelog](https://keepachangelog.com/):
-
-- `Added` — new features
-- `Changed` — changes to existing features
-- `Deprecated` — features to be removed
-- `Removed` — removed features
-- `Fixed` — bug fixes
-- `Security` — security fixes
-
----
-
-## See Also
-
-- [CHANGELOG.md](https://github.com/djunekz/termux-app-store/blob/master/CHANGELOG.md) — full version
-- [Releases](https://github.com/djunekz/termux-app-store/releases)
+Related: [Installation](Installation) · [Security Policy](Security-Policy)

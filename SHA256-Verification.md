@@ -1,91 +1,88 @@
-# 🔑 SHA256 Verification
+# SHA256 Verification
 
-Cara memverifikasi integritas binary dan package di Termux App Store.
-
----
-
-## Mengapa SHA256 Penting?
-
-SHA256 memastikan bahwa file yang kamu download:
-- Tidak rusak saat transfer
-- Tidak dimodifikasi oleh pihak ketiga
-- Sama persis dengan yang dirilis maintainer
+What Termux App Store checks before it installs something, where the checksums come from, and what a checksum does **not** prove.
 
 ---
 
-## Verifikasi Binary TAS
+## The Short Version
+
+| A SHA256 match shows | A SHA256 match does not show |
+|---|---|
+| The file was not corrupted in transit | Who published the file |
+| The file is the one the index describes | That the software is safe or free of malware |
+| A cache or mirror did not serve a different file | That the upstream project is trustworthy |
+
+SHA256 is an **integrity check**, not a publisher signature. Read [BINARY_DISCLAIMER.md](https://github.com/djunekz/termux-app-store/blob/master/BINARY_DISCLAIMER.md) for the full statement.
+
+---
+
+## What Is Verified
+
+| Item | Checksum source | Rule |
+|---|---|---|
+| Pre-built `.deb` (download) | `sha256_by_arch` in the index, for your CPU architecture | Must match |
+| Pre-built `.deb` (cache) | Same checksum, checked again before every install | A cached file with no checksum is rejected |
+| Missing `sha256_by_arch` | The `.deb.sha256` file on the `gh-pages` branch, fetched from GitHub raw | A source separate from the CDN mirrors that serve the `.deb` |
+| Package recipe (`build.sh`) | `recipe_sha256` in the index | Downloaded only if it matches |
+| Source tarball | `TERMUX_PKG_SHA256` in `build.sh` | Checked during a source build |
+| Release archive (`install.sh`) | Release checksum | A mismatch stops the install |
+| APT repository | `InRelease` and `Release.gpg`, signed with a pinned key | See [Security Policy](Security-Policy) |
+
+If no trusted checksum can be found, the download is **refused** and nothing is installed. The index itself is validated against a schema before it is cached.
+
+---
+
+## Check a Cached File Yourself
 
 ```bash
-# Download file SHA256SUMS dari release
-curl -L https://github.com/djunekz/termux-app-store/releases/latest/download/SHA256SUMS \
-  -o SHA256SUMS
-
-# Lihat isi
-cat SHA256SUMS
-# Output:
-# a1b2c3...  termux-app-store-aarch64
-# d4e5f6...  termux-app-store-x86_64
-# abc123...  termux-app-store-universal
-
-# Verifikasi file yang kamu download
-sha256sum -c SHA256SUMS
-# Output yang benar:
-# termux-app-store-aarch64: OK
+sha256sum ~/.cache/termux-app-store/debs/*.deb
 ```
 
----
+Compare the result with the value shown for your architecture in the package index.
 
-## Verifikasi Package Source
-
-Saat install package, TAS otomatis verifikasi SHA256. Tapi kamu juga bisa cek manual:
+## Check the APT Signing Key
 
 ```bash
-# Lihat SHA256 yang diharapkan di build.sh
-cat packages/baxter/build.sh | grep SHA256
-# TERMUX_PKG_SHA256="a1b2c3d4..."
+pkg install gnupg
+gpg --show-keys --with-fingerprint $PREFIX/etc/apt/keyrings/termux-app-store.gpg
+```
 
-# Download source
-curl -L "https://github.com/..." -o source.tar.gz
+The fingerprint must be exactly:
 
-# Bandingkan
-sha256sum source.tar.gz
-# a1b2c3d4...  source.tar.gz
+```text
+D391 34A1 7771 7A5B EBEE  AE71 05D7 0CDB B6D8 0295
 ```
 
 ---
 
-## Generate SHA256
+## Opt-Out Switches
 
-Untuk maintainer package yang ingin mendapatkan SHA256 dari source:
+These variables disable protections and exist for testing and recovery:
+
+| Variable | Effect |
+|---|---|
+| `TERMUX_APP_STORE_ALLOW_UNVERIFIED_RECIPE=1` | Accept a recipe that has no checksum in the index |
+| `TERMUX_APP_STORE_ALLOW_UNVERIFIED_BUILD_SH=1` | Accept a downloaded `build-package.sh` without a pin |
+
+A downloaded `build-package.sh` is refused unless `TERMUX_APP_STORE_BUILD_SH_SHA256` is set. After a pip install this rarely matters, because the script ships inside the package.
+
+> [!CAUTION]
+> Leave the opt-out variables unset for normal use.
+
+---
+
+## A Mismatch Appeared
+
+A checksum error usually means a stale cache, an interrupted download or a mirror that is behind. Try:
 
 ```bash
-# Download source dulu
-curl -L "https://github.com/kamu/tool/archive/refs/tags/v1.0.0.tar.gz" -o source.tar.gz
-
-# Generate SHA256
-sha256sum source.tar.gz
-# Output: abc123def456...  source.tar.gz
-# Copy nilai pertama ke TERMUX_PKG_SHA256
+termux-app-store cache clear
+termux-app-store update
+termux-app-store install <package>
 ```
+
+If it keeps failing, see [Troubleshooting](Troubleshooting), and report it privately if you suspect tampering (see [Security Policy](Security-Policy)).
 
 ---
 
-## Jika SHA256 Tidak Cocok
-
-```
-[✗] SHA256 mismatch!
-    Expected: a1b2c3d4...
-    Got:      xyz789...
-    Aborting installation.
-```
-
-Jika ini terjadi:
-1. Coba download ulang (mungkin koneksi putus)
-2. Jika masih gagal, **laporkan sebagai issue** — mungkin maintainer perlu update SHA256
-
----
-
-## Lihat Juga
-
-- [Security Policy](Security-Policy)
-- [Binary Release](Binary-Release)
+Related: [Package Management](Package-Management) · [Architecture Overview](Architecture-Overview)

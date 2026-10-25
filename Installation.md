@@ -1,150 +1,171 @@
 # Installation
 
-Complete installation guide for Termux App Store on Android with Termux.
+How to install, update and locate **Termux App Store** on Termux. Applies to v0.9.1 and later.
 
 ---
 
 ## Requirements
 
-| Requirement | Minimum Version | How to Check |
-|---|---|---|
-| Termux | Latest (F-Droid) | `termux-info` |
-| Python | 3.8+ | `python --version` |
-| curl | Any | `curl --version` |
-| git | Any | `git --version` |
+| Requirement | Details |
+|---|---|
+| Termux on Android | Latest version recommended |
+| Network | Needed to refresh the package index and download packages |
+| Python | 3.10 or newer (`pkg install python`) |
+| Textual | 8.0.0 or newer (installed automatically) |
+| CPU architecture | `aarch64` (recommended), `armv7l` or `x86_64` |
 
-Use Termux from **F-Droid**, not from the Google Play Store. The Play Store version is no longer maintained.
+Check your architecture with `uname -m`. No root access is needed.
 
 ---
 
-## Method 1 — pip (Recommended)
+## Choose a Method
 
-The simplest and most reliable method:
+| Method | Best for | You get |
+|---|---|---|
+| **1. pip** | Most users | The `termux-app-store` and `tas` commands from PyPI |
+| **2. tasctl** | Low-memory devices, or if you also want the APT repository | A shallow clone in `$PREFIX/lib/.tas`, the signed APT repository, the `tasctl` command |
+| **3. install.sh** | Installing an official release archive | The latest release, checksum-verified, plus `tasctl` |
+
+> [!WARNING]
+> Use only one method at a time. Mixing methods can leave two copies of `termux-app-store` on your system. See [Troubleshooting](Troubleshooting).
+
+---
+
+## Method 1: pip (Recommended)
 
 ```bash
 pkg install python
 pip install termux-app-store
 ```
 
-After installation, run:
+If pip stops with an "externally-managed-environment" message, add the flag the project's own installers use:
 
 ```bash
-termux-app-store        # Open TUI
-termux-app-store -h     # Show CLI help
+pip install termux-app-store --break-system-packages
 ```
 
 ---
 
-## Method 2 — Automatic Installer Script
+## Method 2: tasctl
+
+Good when memory is limited, because it does not download the full repository history.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/djunekz/termux-app-store/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/djunekz/termux-app-store/master/tasctl | bash -s install
 ```
 
-The script automatically:
-1. Checks dependencies
-2. Downloads Termux App Store
-3. Sets up PATH
-4. Verifies the installation
-
----
-
-## Method 3 — Manual via Git
-
-Suitable if you want full control or plan to contribute:
+Or from a clone:
 
 ```bash
-git clone https://github.com/djunekz/termux-app-store
+git clone --single-branch --branch master https://github.com/djunekz/termux-app-store
 cd termux-app-store
 ./tasctl install
 ```
 
-Or run directly from source:
+`tasctl install` confirms that you are using the official source, installs `git`, `python` and `textual` if they are missing, makes a shallow clone in `$PREFIX/lib/.tas`, adds the signed APT repository, creates the launcher and links `tasctl` into `$PREFIX/bin`. An existing installation is moved to a backup folder named `.tas.bak.<timestamp>`.
+
+---
+
+## Method 3: install.sh
+
+```bash
+git clone --single-branch --branch master https://github.com/djunekz/termux-app-store
+cd termux-app-store
+bash install.sh
+```
+
+`install.sh` does not use the cloned files. It downloads the latest official release archive, verifies its SHA256 checksum, extracts it to `$PREFIX/lib/.tas`, creates the launcher and links `tasctl`. It stops if the source cannot be confirmed as `djunekz/termux-app-store`, and it refuses to continue on a checksum mismatch.
+
+---
+
+## After Installing
+
+```bash
+termux-app-store version
+termux-app-store update
+termux-app-store list
+```
+
+Next steps: [Quick Start](Quick-Start) and [CLI Reference](CLI-Reference).
+
+---
+
+## Optional: Signed APT Repository
+
+You can also install packages with plain `pkg install`. `tasctl install` adds the repository for you. For other installs:
+
+```bash
+tasctl install-repo
+```
+
+The repository entry always uses `signed-by`, never `trusted=yes`:
+
+```text
+deb [signed-by=$PREFIX/etc/apt/keyrings/termux-app-store.gpg] https://djunekz.github.io/termux-app-store termux main
+```
+
+The installer accepts only a signing key with this exact fingerprint and adds nothing if the key does not match:
+
+```text
+D39134A177717A5BEBEEAE7105D70CDBB6D80295
+```
+
+See [Security Policy](Security-Policy). To remove the repository, run `tasctl uninstall-repo`.
+
+---
+
+## Update
+
+Use the command that matches how you installed:
+
+| Installed with | Update the app |
+|---|---|
+| pip | `pip install --upgrade termux-app-store`, or `termux-app-store update` |
+| tasctl or install.sh | `tasctl update` |
+
+Then upgrade your installed packages:
+
+```bash
+termux-app-store upgrade
+```
+
+---
+
+## What Is Installed Where
+
+| Item | Location |
+|---|---|
+| Launcher command | `$PREFIX/bin/termux-app-store` |
+| Shorthand (pip) | `$PREFIX/bin/tas` |
+| Controller | `$PREFIX/bin/tasctl` (tasctl and install.sh installs) |
+| Installation folder | `$PREFIX/lib/.tas/` (tasctl and install.sh installs) |
+| Downloaded `.deb` cache | `~/.cache/termux-app-store/debs/` |
+| Index and mirror cache | `~/.cache/termux-app-store/` |
+| APT repository entry (optional) | `$PREFIX/etc/apt/sources.list.d/tas.list` |
+| APT signing key (optional) | `$PREFIX/etc/apt/keyrings/termux-app-store.gpg` |
+
+---
+
+## Running From Source (Developers)
 
 ```bash
 git clone https://github.com/djunekz/termux-app-store
 cd termux-app-store
-pip install textual
-python termux-app-store.py
+pkg install python -y
+pip install --upgrade textual
+python termux_app_store/main.py
+python termux_app_store/main.py list
 ```
 
----
-
-## Method 4 — Binary Release
-
-Download a precompiled binary that does not require Python:
+Run the tests with:
 
 ```bash
-ARCH=$(uname -m)
-curl -L "https://github.com/djunekz/termux-app-store/releases/latest/download/termux-app-store-${ARCH}" \
-  -o termux-app-store
-chmod +x termux-app-store
-mv termux-app-store $PREFIX/bin/
-termux-app-store
+pip install -e ".[dev]"
+make test
 ```
 
-Not sure of your architecture? Run `uname -m` to check.
+Dependencies are pinned in `uv.lock`. This mode is for developers and reviewers. Normal users should use Method 1.
 
 ---
 
-## File Locations After Install
-
-| Path | Description |
-|---|---|
-| `$PREFIX/bin/termux-app-store` | Main executable symlink |
-| `$PREFIX/lib/.tas/` | Installation directory |
-| `$PREFIX/lib/.tas/packages/` | Package definitions |
-| `$PREFIX/lib/.tas/build-package.sh` | Build engine |
-| `$PREFIX/lib/.tas/tools/` | Helper tools including termux-build |
-
----
-
-## Verify the Installation
-
-```bash
-termux-app-store version
-termux-app-store help
-termux-app-store list
-```
-
----
-
-## Verify SHA256 (Binary Only)
-
-Always verify the checksum before running a downloaded binary:
-
-```bash
-curl -L https://github.com/djunekz/termux-app-store/releases/latest/download/SHA256SUMS -o SHA256SUMS
-sha256sum -c SHA256SUMS
-```
-
-An `OK` result means the binary has not been tampered with.
-
----
-
-## Install Troubleshooting
-
-| Error | Fix |
-|---|---|
-| `command not found: termux-app-store` | Restart Termux or run `hash -r` |
-| `Permission denied` | `chmod +x $PREFIX/bin/termux-app-store` |
-| `ModuleNotFoundError: textual` | `pip install textual` |
-| `Unsupported architecture` | Check with `uname -m` |
-
----
-
-## After Installation
-
-- Run `termux-app-store` to open the TUI
-- Read [Quick Start](Quick-Start) for first steps
-- See [CLI Reference](CLI-Reference) for all commands
-- Use `tasctl doctor` to verify the environment
-
----
-
-## See Also
-
-- [Quick Start](Quick-Start)
-- [Uninstallation](Uninstallation)
-- [tasctl Reference](tasctl-Reference)
-- [Troubleshooting](Troubleshooting)
+Related: [Uninstallation](Uninstallation) · [Troubleshooting](Troubleshooting) · [tasctl Reference](tasctl-Reference)

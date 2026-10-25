@@ -1,74 +1,64 @@
 # Uninstallation
 
-How to remove Termux App Store from your device.
+How to remove Termux App Store. Use the section that matches how you installed it.
 
 ---
 
-## Method 1 — pip (if installed via pip)
+## 1. Remove Packages You Installed (Optional)
+
+Packages installed through the store are normal Termux packages and stay on your device when the app is removed. Remove the ones you no longer want first:
+
+```bash
+termux-app-store list
+termux-app-store uninstall <package>
+```
+
+You can also use `pkg uninstall <package>` at any time.
+
+## 2. Remove the App
+
+### Installed with pip
 
 ```bash
 pip uninstall termux-app-store
 ```
 
----
-
-## Method 2 — tasctl (Recommended)
+### Installed with tasctl or install.sh
 
 ```bash
-./tasctl uninstall
+tasctl uninstall
+```
+
+## 3. Remove the APT Repository (If You Added It)
+
+```bash
+tasctl uninstall-repo
+```
+
+This removes `tas.list` and the signing key. If `tasctl` is already gone, delete these files by hand:
+
+```bash
+rm -f $PREFIX/etc/apt/sources.list.d/tas.list
+rm -f $PREFIX/etc/apt/keyrings/termux-app-store.gpg
+pkg update
+```
+
+## 4. Remove the Cache (Optional)
+
+```bash
+rm -rf ~/.cache/termux-app-store
 ```
 
 ---
 
-## Method 3 — Script
+## Check That It Is Gone
 
 ```bash
-bash uninstall.sh
+which termux-app-store
 ```
+
+No output means the command is removed. If a path is still printed, a second copy remains from another install method. See [Troubleshooting](Troubleshooting).
 
 ---
 
-## Method 4 — Manual
-
-```bash
-rm -f $PREFIX/bin/termux-app-store
-rm -rf $PREFIX/lib/.tas
-sed -i '/termux-app-store/d' ~/.bashrc
-sed -i '/termux-app-store/d' ~/.zshrc
-```
-
----
-
-## What Is and Is Not Removed
-
-| Item | Removed? |
-|---|---|
-| `termux-app-store` binary | Yes |
-| `$PREFIX/lib/.tas/` directory | Yes |
-| Shell aliases | Yes (if using tasctl) |
-| `packages/` folder (local clone) | No |
-| Packages installed via TAS | No |
-| Tools installed via TAS | No |
-
-Packages and tools installed through TAS are standard Termux packages in `$PREFIX`. They are not affected by uninstalling TAS.
-
----
-
-## Reinstall After Uninstall
-
-```bash
-pip install termux-app-store
-```
-
-Or via script:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/djunekz/termux-app-store/main/install.sh | bash
-```
-
----
-
-## See Also
-
-- [Installation](Installation)
-- [tasctl Reference](tasctl-Reference)
+Related: [Installation](Installation) · [tasctl Reference](tasctl-Reference)
