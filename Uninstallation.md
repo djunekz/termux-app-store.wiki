@@ -1,64 +1,46 @@
 # Uninstallation
 
-How to remove Termux App Store. Use the section that matches how you installed it.
+How to remove Termux App Store, and what is left behind.
 
 ---
 
-## 1. Remove Packages You Installed (Optional)
+## Remove the app
 
-Packages installed through the store are normal Termux packages and stay on your device when the app is removed. Remove the ones you no longer want first:
+| Installed with | Command |
+|---|---|
+| pip | `pip uninstall termux-app-store` |
+| tasctl or install.sh | `tasctl uninstall` |
+| Any (from a clone) | `bash uninstall.sh` asks for confirmation, then removes the launchers in `$PREFIX/bin`, the installation folder, the lines it added to `~/.bashrc` / `~/.zshrc` and the cache |
 
-```bash
-termux-app-store list
-termux-app-store uninstall <package>
-```
-
-You can also use `pkg uninstall <package>` at any time.
-
-## 2. Remove the App
-
-### Installed with pip
+Manual removal:
 
 ```bash
-pip uninstall termux-app-store
-```
-
-### Installed with tasctl or install.sh
-
-```bash
-tasctl uninstall
-```
-
-## 3. Remove the APT Repository (If You Added It)
-
-```bash
-tasctl uninstall-repo
-```
-
-This removes `tas.list` and the signing key. If `tasctl` is already gone, delete these files by hand:
-
-```bash
-rm -f $PREFIX/etc/apt/sources.list.d/tas.list
-rm -f $PREFIX/etc/apt/keyrings/termux-app-store.gpg
-pkg update
-```
-
-## 4. Remove the Cache (Optional)
-
-```bash
+rm -f $PREFIX/bin/termux-app-store $PREFIX/bin/tas $PREFIX/bin/tasctl
+rm -rf $PREFIX/lib/.tas
 rm -rf ~/.cache/termux-app-store
 ```
 
 ---
 
-## Check That It Is Gone
+## Things uninstalling the app does not do
+
+- **Packages stay installed.** Remove them first with `termux-app-store uninstall <package>` if you want them gone.
+- **A pip uninstall keeps the cache and the APT repository entry.** Remove them separately (below).
+
+## Remove the APT repository
 
 ```bash
-which termux-app-store
+tasctl uninstall-repo          # runs pkg update for you
+termux-app-store uninstall-repo   # then run: pkg update
 ```
 
-No output means the command is removed. If a path is still printed, a second copy remains from another install method. See [Troubleshooting](Troubleshooting).
+This deletes `tas.list` and the key, and creates an opt-out marker so the app does **not** add the repository again by itself. Run `pkg update` afterwards. Run `install-repo` later to undo the opt-out. See [APT Repository](APT-Repository).
 
----
+## Remove the cache only
 
-Related: [Installation](Installation) · [tasctl Reference](tasctl-Reference)
+```bash
+termux-app-store cache clear        # downloaded .deb files
+rm -rf ~/.cache/termux-app-store    # everything (history, settings, index)
+```
+
+Related: [Installation](Installation) · [Files and Cache](Files-and-Cache)

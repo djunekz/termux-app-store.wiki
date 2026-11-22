@@ -4,84 +4,82 @@ From zero to your first installed package in about five minutes.
 
 ---
 
-## 1. Install the App
+## 1. Install the app
 
 ```bash
 pkg install python
 pip install termux-app-store
 ```
 
-Other methods are in [Installation](Installation).
+Other methods: [Installation](Installation).
 
-## 2. Check That It Works
+## 2. Check it works
 
 ```bash
 termux-app-store version
 ```
 
-## 3. Refresh the Package Index
+## 3. Refresh the package index
 
 ```bash
-termux-app-store update
+tas update
 ```
 
-## 4. Find a Package
+(`tas` is the short name for `termux-app-store`.)
+
+## 4. Find a package
 
 ```bash
-termux-app-store list
-termux-app-store search python
-termux-app-store show tdoc
+tas list                 # everything, with status
+tas search python        # by name or description
+tas show tdoc            # details of one package
 ```
 
-`list` shows every package with its status. `show` prints the details of one package.
+The status column shows `not installed`, `up-to-date` or `update available`. Browse all packages in the [Package Catalog](Package-Catalog).
 
-## 5. Install It
+## 5. Install it
 
 ```bash
-termux-app-store install tdoc
+tas install tdoc
+tas install tdoc ttyper aichat     # several at once
 ```
 
-The default is a **fast install**: a pre-built `.deb` is downloaded from the fastest mirror, checked against its SHA256 checksum and installed with `dpkg`. You can install several packages at once:
+By default this is a **fast install**: a pre-built `.deb` is downloaded from the fastest mirror, checked against its SHA256 and installed with `dpkg`. If no verified binary exists, it builds from source instead.
+
+## 6. Keep things up to date
 
 ```bash
-termux-app-store install tdoc ttyper aichat
+tas update               # refresh index, check what is outdated
+tas list --outdated      # only packages with a newer version
+tas upgrade              # upgrade all of them
 ```
 
-## 6. Keep Everything Up to Date
+## 7. Remove a package
 
 ```bash
-termux-app-store update
-termux-app-store upgrade
-```
-
-## 7. Remove a Package
-
-```bash
-termux-app-store uninstall tdoc
+tas uninstall tdoc
 ```
 
 ---
 
-## Prefer a Visual Interface?
-
-Run the app without arguments, or use the shorthand:
+## Prefer a visual interface?
 
 ```bash
-termux-app-store
 tas
 ```
 
-The TUI supports both keyboard and touchscreen. See the [TUI Guide](TUI-Guide).
+Tap or press **Install** on a package. When it is installed the same button says **Open** and runs the tool for you. See the [TUI Guide](TUI-Guide).
 
 ---
 
-## If Something Goes Wrong
+## Something went wrong?
 
 | Problem | Try |
 |---|---|
-| A fast install fails | `termux-app-store fix-install <package>` builds it from source |
-| A download is slow | `termux-app-store mirrors` shows which mirror is fastest |
-| A cached file looks bad | `termux-app-store cache clear` |
+| Fast install fails | `tas fix-install <package>` builds from source |
+| Slow download | `tas mirrors` shows which mirror is fastest |
+| A cached file looks bad | `tas cache clear` |
+| Not sure what is wrong | `tas doctor` ([Doctor Guide](Doctor-Guide)) |
 | Anything else | [Troubleshooting](Troubleshooting) |
 
 ---

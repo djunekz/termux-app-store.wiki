@@ -1,95 +1,59 @@
 # Build System
 
-How `build-package.sh` works — the core build engine of Termux App Store.
-
----
-
-## Role of build-package.sh
-
-`build-package.sh` is invoked when you run `termux-app-store install`. It handles downloading, verifying, and installing a package.
-
-It is also used internally by the TUI and CLI.
-
----
-
-## Manual Usage
+What `build-package.sh` does when you install from source or test a recipe locally.
 
 ```bash
 ./build-package.sh <package-name>
-./build-package.sh mr-holmes
 ```
+
+It reads `packages/<package>/build.sh`, builds the package into a `.deb` and installs it. Working files go in `build/<package>/` and the finished file in `output/<package>_<version>_<arch>.deb`.
 
 ---
 
-## Execution Flow
+## The stages
 
-```
-1. Load build.sh
-   Read all TERMUX_PKG_* variables
-        |
-2. Display build info
-   Package, version, arch, prefix
-        |
-3. Resolve and install dependencies
-   For each item in TERMUX_PKG_DEPENDS:
-     apt-get install -y <dep>
-        |
-4. Create build environment
-   Set up working directories
-        |
-5. Download source
-   curl -L TERMUX_PKG_SRCURL -> source.tar.gz
-        |
-6. Verify SHA256
-   sha256sum source.tar.gz == TERMUX_PKG_SHA256?
-   Mismatch -> abort with error
-        |
-7. Extract source
-   tar -xf source.tar.gz
-        |
-8. Build and install
-   Run termux_step_make_install() if defined
-   Otherwise use default install behavior
-        |
-9. Auto-generate __init__.py
-   For Python packages: creates __init__.py in
-   subfolders that have .py files but no __init__.py
-        |
-10. Run installer script (if present)
-    Detects and runs install_Termux.sh, install.sh, etc.
-        |
-11. Package as .deb
-    Generate control file, run dpkg-deb
-        |
-12. Install .deb
-    dpkg -i package.deb
-    Hold package from pkg upgrade overwrite
-        |
-13. Verify installation
-    Check binary is present in PATH
-        |
-14. Done
+| # | Stage | What happens |
+|---|---|---|
+| 1 | **Load recipe** | `build.sh` is read. HOMEPAGE, DESCRIPTION, LICENSE and VERSION are required |
+| 2 | **Check environment** | CPU architecture, tools |
+| 3 | **Dependencies** | Each name in `TERMUX_PKG_DEPENDS` is installed with `pkg` |
+| 4 | **Download** | `SRCURL` is fetched |
+| 5 | **Verify** | The download's SHA256 must equal `TERMUX_PKG_SHA256` (a mismatch stops the build; `SKIP` only warns) |
+| 6 | **Extract** | The source goes into the work folder (`$TERMUX_PKG_SRCDIR`) |
+| 7 | **Hooks** | `termux_step_pre_configure`, `termux_step_make`, `termux_step_make_install` run if defined |
+| 8 | **Package** | Control metadata is written and `dpkg-deb` builds the `.deb` |
+| 9 | **Install** | `dpkg -i` installs it and the package is put on hold |
+
+## Build modes
+
+The script picks how to install depending on what the source contains:
+
+1. **Prebuilt `.deb`** in the source, with an optional custom install function
+2. **Custom `termux_step_make_install`**, the usual case
+3. **Node.js** projects (`package.json`), installed with npm
+4. **Auto-detect**: a single executable or an entry script (with its interpreter from the shebang)
+
+Write your own `termux_step_make_install` whenever you can. It is explicit and always works the same way.
+
+## Output
+
+```text
+build/<package>/        <- temporary files
+output/<package>_<version>_<arch>.deb
 ```
 
----
+## When it fails
 
-## Output Structure
+- It prints the last lines of the failing step.
+- Missing modules after install? Run `tas doctor --modules`.
+- Bad recipe? Run `tas doctor --pkg <package>` or `python3 build-tester.py <package>`.
 
-| Path | Description |
+## Where `build-package.sh` is used
+
+| Use | By |
 |---|---|
-| `build/<package>/` | Working directory for the build |
-| `output/<package>.deb` | Generated .deb package |
+| Fallback when no verified `.deb` exists | `tas install` |
+| `tas fix-install <package>` | You |
+| Local testing | Contributors |
 
----
-
-## Why apt-get Instead of apt?
-
-`build-package.sh` uses `apt-get` rather than `apt` because `apt` is designed for interactive use and prints a warning when called from scripts. `apt-get` is designed for non-interactive and scripted use, producing cleaner output.
-
----
-
-## See Also
-
-- [Architecture Overview](Architecture-Overview)
-- [Package Structure](Package-Structure)
-- [Build Script Reference](Build-Script-Reference)
+Related: [Build Script Reference](Build-Script-Reference) · [Binary Release](Binary-Release) · [Package Management](Package-Management)

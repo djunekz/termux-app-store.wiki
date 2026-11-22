@@ -1,165 +1,147 @@
 # Build Script Reference
 
-Complete reference for all variables available in `build.sh`.
+Everything you can put in a package's `build.sh`, with recipes to copy.
+
+A `build.sh` is a bash file that sets variables and, optionally, defines functions. It is **read** by `build-package.sh`, which does the actual work.
 
 ---
 
-## Required Variables
+## Variables
 
-| Variable | Type | Description |
-|---|---|---|
-| `TERMUX_PKG_HOMEPAGE` | URL | Homepage or repository of the tool |
-| `TERMUX_PKG_DESCRIPTION` | String | Short description (max 80 characters) |
-| `TERMUX_PKG_LICENSE` | String | SPDX identifier: MIT, GPL-3.0, Apache-2.0, etc. |
-| `TERMUX_PKG_MAINTAINER` | String | Format: `@github-username` |
-| `TERMUX_PKG_VERSION` | Version | Must start with a digit: `1.0.0`, `2.1.4` |
-| `TERMUX_PKG_SRCURL` | URL | Download URL for the source archive |
-| `TERMUX_PKG_SHA256` | 64-char hex | SHA256 hash of the file at SRCURL |
+### Required
 
----
-
-## Optional Variables
-
-| Variable | Type | Description |
-|---|---|---|
-| `TERMUX_PKG_DEPENDS` | String | Runtime dependencies (comma-separated) |
-| `TERMUX_PKG_BUILD_DEPENDS` | String | Build-only dependencies |
-| `TERMUX_PKG_RECOMMENDS` | String | Optional recommended dependencies |
-| `TERMUX_PKG_CONFLICTS` | String | Packages that conflict |
-| `TERMUX_PKG_REPLACES` | String | Packages this replaces |
-| `TERMUX_PKG_SRCDIR` | String | Directory name after extracting the source |
-| `TERMUX_PKG_BUILD_IN_SRC` | Boolean | `true` = build inside the source directory |
-| `TERMUX_PKG_MIN_TERMUX_VERSION` | String | Minimum required Termux version |
-
----
-
-## Variable Substitution
-
-You can reference other variables within values:
-
-```bash
-TERMUX_PKG_VERSION="1.2.4"
-TERMUX_PKG_SRCURL="https://github.com/user/tool/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-```
-
----
-
-## Custom Build Steps
-
-Override the default build behavior with bash functions:
-
-```bash
-# Runs before the default configure step
-termux_step_pre_configure() {
-    # custom pre-configure logic
-}
-
-# Handles the full install — override for custom install logic
-termux_step_make_install() {
-    pip install --prefix="$TERMUX_PREFIX" . --break-system-packages
-    # or
-    npm install -g --prefix="$TERMUX_PREFIX" .
-    # or
-    install -Dm755 mybinary "$TERMUX_PREFIX/bin/mytool"
-}
-
-# Runs after install completes
-termux_step_post_make_install() {
-    # custom post-install logic
-}
-```
-
----
-
-## Environment Variables Available in build.sh
-
-| Variable | Value |
+| Variable | Meaning |
 |---|---|
-| `$TERMUX_PREFIX` | `/data/data/com.termux/files/usr` |
-| `$TERMUX_HOME` | `/data/data/com.termux/files/home` |
-| `$TERMUX_ARCH` | `aarch64`, `arm`, `x86_64`, or `i686` |
-| `$TERMUX_PKG_BUILDDIR` | Temporary build directory |
-| `$TERMUX_PKG_SRCDIR` | Source directory after extraction |
+| `TERMUX_PKG_HOMEPAGE` | Project URL |
+| `TERMUX_PKG_DESCRIPTION` | One-line description |
+| `TERMUX_PKG_LICENSE` | License name, e.g. `MIT`, `GPL-3.0` |
+| `TERMUX_PKG_MAINTAINER` | `@github-username` |
+| `TERMUX_PKG_VERSION` | Starts with a digit |
+| `TERMUX_PKG_SRCURL` | Download URL of the source (or release asset) |
+| `TERMUX_PKG_SHA256` | SHA256 of what `SRCURL` downloads |
+
+`build-package.sh` stops if HOMEPAGE, DESCRIPTION, LICENSE or VERSION is missing; a missing MAINTAINER is a warning. The review tools expect all seven.
+
+### Optional
+
+| Variable | Meaning |
+|---|---|
+| `TERMUX_PKG_DEPENDS` | Comma-separated Termux packages needed at runtime, e.g. `"python, curl"` |
+| `TERMUX_PKG_PLATFORM_INDEPENDENT` | `true` when the package works on every CPU (scripts). Recorded in the index |
+| `TERMUX_PKG_BUILD_IN_SRC` | `true` if the recipe builds inside the source folder. `tas doctor --pkg` checks it is consistent |
+
+### Provided to your functions
+
+| Variable | Meaning |
+|---|---|
+| `$TERMUX_PREFIX` | Where Termux lives (`$PREFIX`). Install files here |
+| `$TERMUX_PKG_SRCDIR` | The extracted source folder |
 
 ---
 
-## Version Format Rules
+## Hooks (functions you may define)
 
-Valid formats:
+| Function | Runs | Use for |
+|---|---|---|
+| `termux_step_pre_configure` | Before the build | Patching files, preparing the source |
+| `termux_step_make` | The build step | Compiling (for example `cargo build`, `make`) |
+| `termux_step_make_install` | The install step | Copying files into `$TERMUX_PREFIX` |
 
-```
-1.0.0
-2.3.4
-0.1-alpha
-3.1.4-rc2
-```
+If you define no install function, `build-package.sh` tries to detect what to do (an executable, a prebuilt `.deb`, or a Node.js package). Writing `termux_step_make_install` yourself is the clearest and most reliable option.
 
-Invalid formats:
-
-```
-v1.2.3      (no v prefix)
-latest      (must be a number)
-T.G.D-1.0   (must start with a digit)
-```
-
----
-
-## Recognized Licenses
-
-```
-MIT, GPL-2.0, GPL-3.0, LGPL-2.1, LGPL-3.0,
-Apache-2.0, BSD-2-Clause, BSD-3-Clause,
-ISC, MPL-2.0, AGPL-3.0, Unlicense, CC0-1.0
-```
-
-For custom licenses, use `custom` or `custom;<license-name>`.
-
----
-
-## Example: Minimal build.sh
+Install files with `install`, for example:
 
 ```bash
-TERMUX_PKG_HOMEPAGE=https://github.com/user/tool
-TERMUX_PKG_DESCRIPTION="A short description of the tool"
+install -Dm755 "$TERMUX_PKG_SRCDIR/mytool" "$TERMUX_PREFIX/bin/mytool"
+install -Dm644 "$TERMUX_PKG_SRCDIR/README.md" "$TERMUX_PREFIX/share/doc/mytool/README.md"
+```
+
+---
+
+## Rules
+
+- Never use `sudo` or `apt-get`
+- Never hard-code `/data/data/com.termux/files/usr`; use `$TERMUX_PREFIX`
+- Do not install outside `$TERMUX_PREFIX`
+- Use the version variable in the URL: `v${TERMUX_PKG_VERSION}`
+- `TERMUX_PKG_SHA256=SKIP` is accepted by the build script with a warning, but reviewers expect a real checksum
+
+---
+
+## Recipes
+
+### Shell script
+
+```bash
+TERMUX_PKG_HOMEPAGE=https://github.com/user/mytool
+TERMUX_PKG_DESCRIPTION="Does one thing well"
 TERMUX_PKG_LICENSE="MIT"
-TERMUX_PKG_MAINTAINER="@your-github-username"
+TERMUX_PKG_MAINTAINER="@yourname"
 TERMUX_PKG_VERSION=1.0.0
-TERMUX_PKG_SRCURL=https://github.com/user/tool/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz
-TERMUX_PKG_SHA256=abc123def456...
-```
-
----
-
-## Example: Python Script with Custom Install
-
-```bash
-TERMUX_PKG_HOMEPAGE=https://github.com/author/mytool
-TERMUX_PKG_DESCRIPTION="My Python tool for Termux"
-TERMUX_PKG_LICENSE="MIT"
-TERMUX_PKG_MAINTAINER="@author"
-TERMUX_PKG_VERSION=2.0.0
-TERMUX_PKG_SRCURL=https://github.com/author/mytool/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz
-TERMUX_PKG_SHA256=abc123...
-TERMUX_PKG_DEPENDS="python, python-pip"
-TERMUX_PKG_BUILD_IN_SRC=true
+TERMUX_PKG_SRCURL=https://github.com/user/mytool/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz
+TERMUX_PKG_SHA256=<sha256>
+TERMUX_PKG_DEPENDS="bash, curl"
+TERMUX_PKG_PLATFORM_INDEPENDENT=true
 
 termux_step_make_install() {
-    pip install -r requirements.txt --break-system-packages 2>/dev/null || true
-    local libdir="$TERMUX_PREFIX/lib/mytool"
-    mkdir -p "$libdir"
-    cp -r . "$libdir/"
-    cat > "$TERMUX_PREFIX/bin/mytool" <<'WRAPPER'
-#!/usr/bin/env bash
-exec python3 "$TERMUX_PREFIX/lib/mytool/main.py" "$@"
-WRAPPER
-    chmod 0755 "$TERMUX_PREFIX/bin/mytool"
+	install -Dm755 "$TERMUX_PKG_SRCDIR/mytool.sh" "$TERMUX_PREFIX/bin/mytool"
 }
 ```
 
----
+### Python package (pip)
 
-## See Also
+```bash
+TERMUX_PKG_DEPENDS="python"
+TERMUX_PKG_PLATFORM_INDEPENDENT=true
 
-- [Package Structure](Package-Structure)
-- [How to Upload a Package](How-to-Upload-a-Package)
-- [termux-build Tool](termux-build-Tool)
+termux_step_make_install() {
+	pip install . --prefix="$TERMUX_PREFIX" --break-system-packages
+}
+```
+
+### Rust (cargo)
+
+```bash
+TERMUX_PKG_DEPENDS="rust"
+
+termux_step_make_install() {
+	cargo install --locked --path . --root "$TERMUX_PREFIX"
+}
+```
+
+### Node.js (npm)
+
+```bash
+TERMUX_PKG_DEPENDS="nodejs"
+
+termux_step_make_install() {
+	npm install --prefix "$TERMUX_PREFIX" -g --install-links .
+}
+```
+
+### Go
+
+```bash
+TERMUX_PKG_DEPENDS="golang"
+
+termux_step_make_install() {
+	go build -v -o "$TERMUX_PREFIX/bin/mytool" .
+}
+```
+
+### Makefile
+
+```bash
+termux_step_make_install() {
+	make install PREFIX="$TERMUX_PREFIX" DESTDIR=""
+}
+```
+
+If the upstream `make install` uses `sudo` or writes to `/usr/local`, do not use it. Copy the built file yourself with `install -Dm755`.
+
+> [!TIP]
+> The easiest way to get a correct recipe for your language is the [Package Scaffold Wizard](Package-Scaffold-Wizard). Real examples live in `packages/` (for example `packages/tdoc/build.sh`).
+
+Always run `./termux-build lint <name>` and `python3 build-tester.py <name>` before opening a PR.
+
+Related: [Package Structure](Package-Structure) · [Build System](Build-System) · [How to Upload a Package](How-to-Upload-a-Package)

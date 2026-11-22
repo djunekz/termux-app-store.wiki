@@ -1,125 +1,93 @@
 # Package Management
 
-How to find, install, upgrade and remove packages, and how Termux App Store decides between a binary and a source build.
+How installing, upgrading and removing really work, so you know what to expect.
 
 ---
 
-## Package Status
+## Where packages come from
 
-The list and the TUI label every package:
+Termux App Store has an **index** (`tools/index.json`) listing every package with its version, description, license, sizes, source URL and SHA256. The app downloads it, keeps a copy in `~/.cache/termux-app-store/index.json`, and falls back to that copy offline.
 
-| Badge | Meaning |
-|---|---|
-| **NEW** | Added in the last 7 days |
-| **UPDATE** | A newer version is available |
-| **INSTALLED** | The installed version is up to date |
-| **UNSUPPORTED** | A dependency is not available in Termux |
+Each package is described by a small recipe, `packages/<name>/build.sh`. A GitHub Actions workflow builds it into a `.deb` for each CPU and publishes it to the project's GitHub Pages site.
 
 ---
 
-## Find Packages
+## Installing
 
 ```bash
-termux-app-store list
-termux-app-store search <query>
-termux-app-store show <package>
+tas install <package>
 ```
+
+### Fast install (default)
+
+1. Find the package in the index.
+2. Check the cache. If the `.deb` is there and fresh (7 days), use it.
+3. Otherwise pick the fastest mirror and download the `.deb` for your CPU.
+4. Verify its **SHA256** against a trusted checksum. No trusted checksum means no install of that binary.
+5. Install with `dpkg -i`, then put the package on `apt-mark hold`.
+
+### Source build (fallback)
+
+If there is no verified pre-built `.deb` for your CPU, or the download fails verification, the app falls back to `build-package.sh`, which downloads the upstream source, checks its SHA256, builds, makes a `.deb` and installs it. You can force this with `tas fix-install <package>`.
+
+Cancelling an install (`Ctrl+X` in the TUI) stops it and does **not** fall back to a source build. A `dpkg` failure is reported, not retried.
+
+### Dependencies
+
+Termux packages listed in `TERMUX_PKG_DEPENDS` are installed with `pkg` first (retried up to 5 times). If one still cannot be installed, the build stops with a clear message instead of failing later.
 
 ---
 
-## Install
+## Upgrading
 
 ```bash
-termux-app-store install <package>
-termux-app-store install pkg1 pkg2 pkg3
+tas update              # refresh the index
+tas list --outdated     # what is behind
+tas upgrade             # upgrade everything
+tas upgrade <package>   # only one
 ```
 
-Packages are installed one after another and a summary is printed at the end.
-
-### Fast Install (Default)
-
-1. The local cache is checked first. A cached `.deb` is verified again before every install.
-2. If it is not cached, the `.deb` is downloaded from the fastest reachable mirror.
-3. The SHA256 for your CPU architecture must match.
-4. The file is cached for 7 days and installed with `dpkg`. If `dpkg` reports missing dependencies, `apt-get install -f` runs and the install is retried.
-
-If no trusted checksum is available, the binary is **refused** and nothing is installed.
-
-### Source Build
-
-```bash
-termux-app-store fix-install <package>
-```
-
-Builds the package from its `build.sh` with `build-package.sh`, which ships inside the pip package, so no extra download is needed. A missing recipe is downloaded only if it matches the `recipe_sha256` in the index.
-
-| Situation | Use |
-|---|---|
-| Normal install | `install` |
-| No verified binary for your architecture | `fix-install` |
-| You want to build and review it yourself | `fix-install` |
+Because installed packages are on hold, `pkg upgrade` skips them. Always use `tas upgrade`.
 
 ---
 
-## Update and Upgrade
+## Removing
 
 ```bash
-termux-app-store update
-termux-app-store upgrade
-termux-app-store upgrade <package>
+tas uninstall <package>
 ```
 
-`update` refreshes the index and checks the app core. `upgrade` installs newer versions of installed packages.
-
----
-
-## Uninstall
-
-```bash
-termux-app-store uninstall <package>
-termux-app-store uninstall pkg1 pkg2
-```
-
-Installed packages are normal Termux (`dpkg`) packages, so `pkg uninstall <package>` also works.
+This removes the package with `dpkg` and releases the hold.
 
 ---
 
 ## Mirrors
 
-Binaries are served from a pool of mirrors, tried fastest first:
-
-| Mirror | Address |
+| Mirror | Notes |
 |---|---|
-| Cloudflare CDN | `termux-app-store.pages.dev` |
-| GitHub Pages | `djunekz.github.io/termux-app-store` |
-| jsDelivr | `cdn.jsdelivr.net/gh/djunekz/termux-app-store@gh-pages` |
+| Cloudflare | Used as one of the fast CDN options |
+| GitHub Pages | The origin of published `.deb` files |
+| jsDelivr | CDN mirror |
 
-```bash
-termux-app-store mirrors
-```
-
-Raw GitHub is not a `.deb` mirror.
-
----
+`tas mirrors` measures them and the app picks the fastest. If one is down it tries the next.
 
 ## Cache
 
-Downloaded packages are cached for 7 days in `~/.cache/termux-app-store/debs/`.
+| Item | Detail |
+|---|---|
+| Location | `~/.cache/termux-app-store/debs/` |
+| Name | `<package>_<version>_<arch>.deb` |
+| Lifetime | 7 days |
+| Commands | `tas cache info`, `tas cache clear` |
 
-```bash
-termux-app-store cache info
-termux-app-store cache clear
-```
-
-Clear the cache when a cached file seems wrong or you need disk space.
-
----
-
-## Before You Install
-
-> [!IMPORTANT]
-> A SHA256 match proves the file is the one the index describes, not that the tool is safe. Check what a package does with `termux-app-store show <package>` and read its `build.sh` in the repository. See [SHA256 Verification](SHA256-Verification).
+A cached file is verified again before use. A cached file that cannot be installed is deleted automatically.
 
 ---
 
-Related: [CLI Reference](CLI-Reference) · [Package Structure](Package-Structure) · [Troubleshooting](Troubleshooting)
+## Tips
+
+- Slow network? Run `tas mirrors` to see which mirror is best.
+- Install failing? `tas doctor --pkg <package>`, then `tas fix-install <package>`.
+- Want plain `pkg install`? Use the [APT Repository](APT-Repository).
+
+Related: [SHA256 Verification](SHA256-Verification) · [Build System](Build-System) · [Troubleshooting](Troubleshooting)

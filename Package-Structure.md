@@ -1,119 +1,61 @@
 # Package Structure
 
-The required and recommended structure for every package in Termux App Store.
+What a package looks like in the repository and the rules for naming it.
 
 ---
 
-## Minimum Required Structure
+## Folder layout
 
-Every package must have at least one file:
-
-```
-packages/
-└── package-name/
-    └── build.sh          (required)
-```
-
----
-
-## Recommended Full Structure
-
-```
-packages/
-└── package-name/
-    ├── build.sh           (required)
-    ├── build.patch        (optional — source code patch)
-    └── README.md          (optional — package documentation)
+```text
+termux-app-store/
+├── packages/
+│   └── my-tool/
+│       └── build.sh          <- the only required file
+├── template/
+│   └── build.sh              <- starter skeleton
+├── tools/
+│   ├── index.json            <- generated list of all packages
+│   └── mirrors.json
+└── build-package.sh          <- builds one package into a .deb
 ```
 
----
+A package is **one folder with one file**: `build.sh`. It is a small bash recipe. It does not contain source code or binaries. The index (`tools/index.json`) is generated from these recipes.
 
-## build.sh — Required Variables
+> [!NOTE]
+> Optional: `termux-build create-index <name>` writes a small `index.json` inside the package folder.
 
-```bash
-TERMUX_PKG_HOMEPAGE=""        # Homepage URL or repository
-TERMUX_PKG_DESCRIPTION=""     # Short description (max 80 characters)
-TERMUX_PKG_LICENSE=""         # License: MIT, GPL-3.0, Apache-2.0, etc.
-TERMUX_PKG_MAINTAINER=""      # Format: @github-username
-TERMUX_PKG_VERSION=""         # Version: must start with a digit
-TERMUX_PKG_SRCURL=""          # Download URL for the source archive
-TERMUX_PKG_SHA256=""          # SHA256 hash of the source file
-```
+## Naming rules
 
----
+- Lowercase letters, digits, `.`, `_`, `+`, `-` only (`^[a-z0-9._+-]+$`)
+- Use the upstream tool's name where possible
+- The folder name is the package name users type: `tas install my-tool`
+- Do not reuse a name that already exists in `packages/`
 
-## build.sh — Optional Variables
+## Required metadata
 
-```bash
-TERMUX_PKG_DEPENDS=""         # Runtime dependencies, e.g. "python, curl"
-TERMUX_PKG_BUILD_DEPENDS=""   # Build-only dependencies
-TERMUX_PKG_RECOMMENDS=""      # Optional dependencies
-TERMUX_PKG_CONFLICTS=""       # Conflicting packages
-TERMUX_PKG_REPLACES=""        # Packages this replaces
-TERMUX_PKG_BUILD_IN_SRC=true  # Build inside the source directory
-TERMUX_PKG_SRCDIR=""          # Extracted directory name (if non-standard)
-TERMUX_PKG_SHA256="SKIP"      # Disable SHA256 check (not recommended)
-```
+| Variable | Example |
+|---|---|
+| `TERMUX_PKG_HOMEPAGE` | `https://github.com/user/my-tool` |
+| `TERMUX_PKG_DESCRIPTION` | `"A tool that does one thing well"` |
+| `TERMUX_PKG_LICENSE` | `"MIT"` |
+| `TERMUX_PKG_MAINTAINER` | `"@yourname"` |
+| `TERMUX_PKG_VERSION` | `1.2.3` |
+| `TERMUX_PKG_SRCURL` | `https://…/v${TERMUX_PKG_VERSION}.tar.gz` |
+| `TERMUX_PKG_SHA256` | 64 hex characters |
 
----
+Common optional: `TERMUX_PKG_DEPENDS`, `TERMUX_PKG_PLATFORM_INDEPENDENT`, `TERMUX_PKG_BUILD_IN_SRC`. See [Build Script Reference](Build-Script-Reference).
 
-## Package Naming Rules
+## What the index records
 
-| Rule | Correct | Incorrect |
-|---|---|---|
-| All lowercase | `my-tool` | `MyTool` |
-| Hyphens, not underscores | `my-tool` | `my_tool` |
-| No spaces | `mytool` | `my tool` |
-| Must not start with a digit | `tool1` | `1tool` |
-| Unique in `packages/` folder | — | — |
+For each package, `tools/index.json` stores: name, version, maintainer, description, homepage, license, download and installed size, source URL, `sha256`, a hash of the recipe (`recipe_sha256`), `platform_independent` and dependencies.
 
----
+## Rules for a good package
 
-## Generating a Template
+- One folder, one `build.sh`, no extra files
+- Source from the official upstream, pinned to a version
+- A real `SHA256`
+- Install only into `$TERMUX_PREFIX`
+- No `sudo`, no `apt-get`, no hard-coded `/data/data/...` paths
+- Keep it small and readable. Reviewers read every line
 
-Instead of writing `build.sh` from scratch, use one of:
-
-```bash
-# Auto-generate from a GitHub repo (recommended)
-./termux-build init https://github.com/user/repo
-
-# Create an empty template
-./termux-build create my-package
-
-# Copy the template manually
-cp template/build.sh packages/my-package/build.sh
-```
-
----
-
-## Validating a Package
-
-Always validate before submitting a PR:
-
-```bash
-./termux-build lint packages/my-package
-./termux-build check-pr my-package
-```
-
----
-
-## Complete Example
-
-```bash
-TERMUX_PKG_HOMEPAGE=https://github.com/djunekz/baxter
-TERMUX_PKG_DESCRIPTION="Automation tool for Termux power users"
-TERMUX_PKG_LICENSE="MIT"
-TERMUX_PKG_MAINTAINER="@djunekz"
-TERMUX_PKG_VERSION=1.2.4
-TERMUX_PKG_SRCURL=https://github.com/djunekz/baxter/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz
-TERMUX_PKG_SHA256=a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2
-TERMUX_PKG_DEPENDS="python, curl"
-```
-
----
-
-## See Also
-
-- [Build Script Reference](Build-Script-Reference)
-- [termux-build Tool](termux-build-Tool)
-- [How to Upload a Package](How-to-Upload-a-Package)
+Related: [How to Upload a Package](How-to-Upload-a-Package) · [termux-build Tool](termux-build-Tool)

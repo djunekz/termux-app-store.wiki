@@ -1,66 +1,39 @@
-# 🛡️ Privacy Policy
+# Privacy Policy
 
-Komitmen privasi Termux App Store.
+Short version: **no account, no tracking, no telemetry.** Official text: [PRIVACY.md](https://github.com/djunekz/termux-app-store/blob/master/PRIVACY.md).
 
----
+## What the app does on the network
 
-## Zero Telemetry
+Only when you run a command that needs it:
 
-Termux App Store **tidak mengumpulkan data apapun**:
+- Fetch the package index and test mirrors
+- Download `.deb` files and checksums
+- Download source code and dependencies during source builds
+- Reach public repositories named in build scripts
 
-| Data | Dikumpulkan? |
-|---|---|
-| Package yang diinstall | ❌ Tidak |
-| Frekuensi penggunaan | ❌ Tidak |
-| Device information | ❌ Tidak |
-| IP address | ❌ Tidak |
-| Lokasi | ❌ Tidak |
-| Crash reports | ❌ Tidak (kecuali kamu kirim manual) |
+Nothing is sent to the project's maintainers.
 
----
+## What is stored on your device
 
-## Koneksi Jaringan
+In `~/.cache/termux-app-store` and the install folder:
 
-TAS hanya melakukan koneksi internet untuk:
+- The cached package index
+- Downloaded `.deb` files
+- Activity history, settings and size or speed caches
+- Build logs and temporary files
 
-1. **Download source package** — ke URL yang tertulis di `TERMUX_PKG_SRCURL` (bisa kamu baca di `build.sh`)
-2. **Update index** — ke GitHub repo (opsional, atas perintah kamu)
+Delete them any time (`tas cache clear`, or remove the folder). See [Files and Cache](Files-and-Cache).
 
-Tidak ada koneksi ke server TAS, tidak ada "call home".
+## Reporting an issue from the app
 
----
+**Report an issue** (`F5`) only opens a web page in your browser, pre-filled with app, Python, Textual, Termux and Android versions, CPU architecture and recent log lines. The app sends nothing itself. Read and edit the text, and remove tokens or private paths before you submit.
 
-## Tanpa Akun
+## Not collected
 
-TAS tidak membutuhkan:
-- Akun apapun
-- Login / registrasi
-- Email
-- Nomor telepon
+Names, emails, phone numbers, location, contacts, device identifiers, analytics or advertising data.
 
----
+## Third parties
 
-## Offline-First
+Downloads come from GitHub, GitHub Pages and CDNs (Cloudflare, jsDelivr), and from upstream sources named in recipes. Their own privacy policies apply to those connections.
 
-Semua fungsi utama TAS berjalan secara offline:
-- Browse package list → offline
-- Lihat detail package → offline
-- Validasi package → offline
-
-Hanya install/update yang butuh internet (untuk download source).
-
----
-
-## Data Lokal
-
-Data yang disimpan di perangkat kamu:
-- Folder `packages/` — metadata package (dari GitHub clone)
-- Binary/script yang terinstall — di `$PREFIX/bin/`
-- Log output di terminal (tidak disimpan ke file kecuali kamu redirect)
-
----
-
-## Lihat Juga
-
-- [Security Policy](Security-Policy)
-- [Architecture Overview](Architecture-Overview)
+Related: [Security Policy](Security-Policy) · [Files and Cache](Files-and-Cache)

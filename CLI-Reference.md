@@ -1,99 +1,182 @@
 # CLI Reference
 
-Every command of `termux-app-store`. The shorthand `tas` works the same way.
+Every command of `termux-app-store` (short: `tas`). Run `tas help` for a quick summary, or `tas guide` for the built-in manual.
 
-```bash
-termux-app-store <command> [arguments]
+```text
+termux-app-store <command> [options]
 ```
 
-Run the command without arguments to open the [TUI](TUI-Guide).
+With no command, the [TUI](TUI-Guide) opens.
 
 ---
 
-## Package Commands
+## Quick table
 
-| Command | Aliases | Description |
+| Command | Aliases | What it does |
 |---|---|---|
-| `list` | `-l`, `-L` | List all packages with their status |
-| `search <query>` | `find`, `-f`, `-s` | Search by name or description |
-| `show <package>` | | Show the details of a package |
-| `install <package...>` | `i`, `-i` | Fast install of one or more packages (pre-built `.deb`) |
-| `fix-install <package>` | `--fix-install`, `-fi` | Force a source build with `build-package.sh` |
-| `uninstall <package...>` | `un`, `remove` | Uninstall one or more packages |
+| `list` | `-l`, `-L` | List packages and their status |
+| `search <word>` | `find`, `-f`, `-s` | Search names and descriptions |
+| `show <pkg>` | | Show package details |
+| `install <pkg...>` | `i`, `-i` | Install one or more packages |
+| `uninstall <pkg...>` | `remove`, `un` | Remove packages |
+| `update` | | Refresh the index and check for updates |
+| `upgrade [pkg]` | | Upgrade outdated packages (or one package) |
+| `fix-install <pkg>` | `-fi`, `--fix-install` | Install by building from source |
+| `cache <sub>` | `-c` | Manage the `.deb` cache |
+| `mirrors` | `-m` | Test mirror speed |
+| `doctor` | | Diagnose and repair |
+| `guide` | `guidebook` | Built-in manual |
+| `install-repo` | | Add the signed APT repository |
+| `uninstall-repo` | | Remove it |
+| `version` | `-v` | Show versions |
+| `help` | `-h`, `--help` | Help |
 
-## Update Commands
-
-| Command | Description |
-|---|---|
-| `update` | Update the app core and check for package updates |
-| `upgrade` | Upgrade every installed package that has a newer version |
-| `upgrade <package>` | Upgrade one package |
-
-## Mirrors and Cache
-
-| Command | Aliases | Description |
-|---|---|---|
-| `mirrors` | `-m` | Test the speed of all download mirrors |
-| `cache info` | `-c` | Show the local `.deb` cache |
-| `cache clear` | | Delete cached `.deb` files |
-
-## Information
-
-| Command | Aliases | Description |
-|---|---|---|
-| `version` | `-v` | Show the installed version |
-| `help` | `-h`, `--help` | Show the built-in help |
+Short forms work for the filters too: `tas --installed` and `tas --outdated` are the same as `tas list --installed` and `tas list --outdated`.
 
 ---
 
-## Examples
+## Commands in detail
+
+### `list`
 
 ```bash
-termux-app-store search python
-termux-app-store install neovim
-termux-app-store install tdoc ttyper aichat
-termux-app-store uninstall tdoc ttyper
-termux-app-store fix-install neovim
-termux-app-store upgrade
-termux-app-store mirrors
-termux-app-store cache info
+tas list                 # all packages
+tas list --installed     # only installed ones
+tas list --outdated      # only installed ones with a newer version
 ```
 
+Status values: `not installed`, `up-to-date`, `update available`.
+
+### `search`
+
+```bash
+tas search python
+```
+
+Matches the package name and description, case-insensitive.
+
+### `show`
+
+```bash
+tas show aichat
+```
+
+Prints the description, version, maintainer, license, homepage and dependencies, plus the install status.
+
+### `install`
+
+```bash
+tas install tdoc
+tas install tdoc ttyper aichat
+```
+
+Fast install first (pre-built `.deb`, SHA256-checked, `dpkg -i`). If no verified binary exists, the package is built from source. Installed packages are put on `apt-mark hold`, so `pkg upgrade` will not replace them behind your back. Use `tas upgrade` instead.
+
+### `uninstall`
+
+```bash
+tas uninstall tdoc
+```
+
+Removes the package and its hold.
+
+### `update`
+
+```bash
+tas update
+```
+
+Refreshes the index from the best mirror, removes local package folders that are no longer in the index, checks for a new app version and prints which installed packages are outdated.
+
+### `upgrade`
+
+```bash
+tas upgrade              # everything outdated
+tas upgrade tdoc         # just one package
+```
+
+### `fix-install`
+
+```bash
+tas fix-install tdoc
+```
+
+Skips the pre-built `.deb` and runs the source build. Use it when a fast install fails or the binary does not suit your device.
+
+### `cache`
+
+```bash
+tas cache info           # how many .deb files and how much space
+tas cache clear          # delete cached .deb files
+```
+
+Cached `.deb` files are reused for 7 days.
+
+### `mirrors`
+
+```bash
+tas mirrors
+```
+
+Tests the mirrors (Cloudflare, GitHub Pages, jsDelivr) and shows which one is reachable and will be used. The fastest one is remembered for 24 hours.
+
+### `doctor`
+
+```bash
+tas doctor
+tas doctor --fix
+tas doctor --pkg tdoc
+```
+
+Full options are in the [Doctor Guide](Doctor-Guide).
+
+### `guide`
+
+```bash
+tas guide
+tas guide --lang id      # Indonesian
+```
+
+See [Guidebook](Guidebook).
+
+### `install-repo` / `uninstall-repo`
+
+```bash
+tas install-repo
+tas uninstall-repo
+```
+
+Add or remove the signed APT repository, then run `pkg update` to apply. `uninstall-repo` also stops the automatic re-adding. See [APT Repository](APT-Repository).
+
+### `version`
+
+```bash
+tas version
+```
+
+Shows the installed version and the latest available one.
+
 ---
 
-## Fast Install and Source Build
+## Exit codes and scripting
 
-| | `install` | `fix-install` |
-|---|---|---|
-| Method | Download a pre-built `.deb` | Build from `build.sh` |
-| Speed | Fast | Slower, depends on the package |
-| Verification | SHA256 for your architecture, required | SHA256 of the source, recipe checked against the index |
-| Use when | Normal use | No binary exists for your architecture, or you want full control |
+Commands exit with `0` on success and a non-zero code on failure, so they work in scripts:
 
-If a fast install fails, the command tells you to use `fix-install`.
+```bash
+tas update && tas upgrade
+```
 
-> [!WARNING]
-> `termux-app-store update` removes local package folders that are not in the official index. Keep your own work-in-progress packages in a separate folder or branch.
+`tas doctor --json` prints machine-readable output.
 
 ---
 
-## Environment Variables
+## Related tools
 
-Optional overrides. Defaults are listed in `.env.example` in the repository.
-
-| Variable | Purpose |
+| Tool | For |
 |---|---|
-| `TERMUX_APP_STORE_HOME` | Installation folder (set by the launcher) |
-| `TERMUX_APP_STORE_GITHUB_REPO` | Source repository, default `djunekz/termux-app-store` |
-| `TERMUX_APP_STORE_INDEX_BRANCH` | Branch used for the index, default `master` |
-| `TERMUX_APP_STORE_INDEX_URL` | Use a custom index URL |
-| `TERMUX_APP_STORE_BUILD_SH_SHA256` | Pin the SHA256 of a downloaded `build-package.sh` |
-| `TERMUX_APP_STORE_ALLOW_UNVERIFIED_BUILD_SH` | Set to `1` to accept a downloaded `build-package.sh` without a pin |
-| `TERMUX_APP_STORE_ALLOW_UNVERIFIED_RECIPE` | Set to `1` to accept a recipe without an index checksum |
+| [`tasctl`](tasctl-Reference) | Installing and updating the app itself |
+| [`termux-build`](termux-build-Tool) | Creating and checking packages |
+| [`pkg-scaffold.py`](Package-Scaffold-Wizard) | Writing a `build.sh` interactively |
+| [`build-tester.py`](Build-Tester) | Dry-run checks of a package |
 
-> [!CAUTION]
-> The two `ALLOW_UNVERIFIED` variables turn off protections on purpose. Leave them unset unless you are testing and understand the risk.
-
----
-
-Related: [Package Management](Package-Management) · [SHA256 Verification](SHA256-Verification) · [tasctl Reference](tasctl-Reference)
+Related: [Package Management](Package-Management) · [Environment Variables](Environment-Variables)

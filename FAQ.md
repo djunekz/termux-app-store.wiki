@@ -1,192 +1,95 @@
-# FAQ — Frequently Asked Questions
+# FAQ
 
----
+Short answers to common questions.
 
-## General
+## About the project
 
-### What is Termux App Store?
+**What is Termux App Store?**
+A package manager and catalog for Termux with a TUI and a CLI. It installs community tools from pre-built `.deb` files, or builds them from source.
 
-Termux App Store (TAS) is a package manager with a TUI and CLI interface for Termux. It lets you browse, install, and update tools from one place — offline, transparently, and without telemetry.
+**Is it official Termux software?**
+No. It is an independent community project and is not affiliated with the Termux project.
 
----
+**Do I need root?**
+No. Everything runs in Termux's user space.
 
-### How is TAS different from `pkg` or `apt`?
+**Is it free?**
+Yes, MIT license. You can [sponsor](https://saweria.co/redHh) the work.
 
-| | `pkg` / `apt` | Termux App Store |
-|---|---|---|
-| Source | Official Termux repos | Community packages |
-| Interface | CLI only | TUI + CLI |
-| Builds | Pre-compiled binaries | Source-based |
-| Privacy | Standard | Zero telemetry |
-| Offline | Requires index update | Offline-first |
+**What does it collect?**
+Nothing. No account, no analytics, no telemetry. See [Privacy Policy](Privacy-Policy).
 
-TAS does not replace `pkg` — both can be used at the same time.
+## Installing the app
 
----
+**Which install method is best?**
+pip for most people. See [Installation](Installation).
 
-### Is TAS free?
+**What do I need?**
+Termux, Python 3.10+, Textual 8.0.0+ (pip installs it), and a supported CPU (`aarch64`, `armv7l`, `x86_64`).
 
-Yes. 100% free and open source under the MIT license.
+**`pip` says "externally-managed-environment".**
+Use `pip install termux-app-store --break-system-packages`.
 
----
+**What is `tas`?**
+A short alias for `termux-app-store`.
 
-### Does it require an internet connection?
+**It added an APT repository without asking.**
+That is the automatic setup on first run. Turn it off with `TAS_NO_AUTO_REPO=1`, or remove it with `tas uninstall-repo`. See [APT Repository](APT-Repository).
 
-- Browsing the package list: No
-- Installing a package: Yes, to download the source
-- Updating the index: Yes
+## Using packages
 
----
+**How do I find a package?**
+`tas search <word>`, `tas list`, or the [Package Catalog](Package-Catalog).
 
-### Do I need a GitHub account to use TAS?
+**What is a "fast install"?**
+Downloading a ready `.deb`, verifying its SHA256 and installing it with `dpkg`. If none is available, it builds from source. See [Package Management](Package-Management).
 
-No. You can install and use TAS without any account.
+**How do I update everything?**
+`tas update` then `tas upgrade`. `tas list --outdated` shows what is behind.
 
----
+**Why does `pkg upgrade` not update my packages?**
+They are on `apt-mark hold` on purpose. Use `tas upgrade`.
 
-## Installation
+**How do I run a package after installing it?**
+Type its command in Termux, or press **Open** in the TUI. **Shortcut** makes a Termux:Widget launcher.
 
-### Which Termux version is supported?
+**An install looks frozen.**
+Check the log. You can cancel with the **Cancel** button or `Ctrl+X`. `dpkg` itself is never interrupted half way.
 
-Use Termux from **F-Droid**. The Google Play Store version is no longer maintained.
+**A package installs but crashes on start.**
+Run `tas doctor --modules <name> --fix`. See [Doctor Guide](Doctor-Guide).
 
----
+**Can I get notified when an install ends?**
+Yes. Install `termux-api` and the Termux:API app. Installs of 8 seconds or more notify you. Toggle it in the command palette.
 
-### How do I install TAS?
+## Safety
 
-```bash
-# Recommended
-pip install termux-app-store
+**Is a verified package safe?**
+Verification (SHA256) shows the file is the one that was published, not that the software is harmless. Read `build.sh` or run `./termux-build explain <pkg>`. See [SHA256 Verification](SHA256-Verification).
 
-# Via script
-curl -fsSL https://raw.githubusercontent.com/djunekz/termux-app-store/main/install.sh | bash
-```
+**Why were some packages removed?**
+Packages whose descriptions state credential brute-forcing, denial of service, backdoor generation or tracking people without a stated defensive use are not accepted, and earlier entries were removed for this. Use security tools only where you have permission.
 
----
-
-### How do I update TAS itself?
-
-```bash
-tasctl update
-```
-
----
-
-### How do I uninstall TAS?
-
-```bash
-pip uninstall termux-app-store
-# or
-./tasctl uninstall
-```
-
----
-
-## Packages
-
-### How do I install a package?
-
-```bash
-termux-app-store install package-name
-termux-app-store i package-name
-```
-
----
-
-### Why does a package show UNSUPPORTED?
-
-The `UNSUPPORTED` badge appears when a required dependency is not available in your Termux repository. Common reasons: architecture not supported, or the dependency is desktop-only (e.g. GTK, systemd, X11 tools like zenity).
-
----
-
-### Is it safe to install packages from TAS?
-
-All packages in TAS:
-- Are built from public source code
-- Must pass a PR review before being added
-- Must have a valid SHA256 checksum
-- Are automatically validated by CI on every PR
-
-Reading `build.sh` before installing is always an option.
-
----
-
-### How do I submit my own tool?
-
-See [How to Upload a Package](How-to-Upload-a-Package) for the full guide.
-
----
-
-### How long does PR review take?
-
-Typically 1 to 3 business days depending on the queue and complexity.
-
----
-
-## Technical
-
-### What is `guidebook.py`?
-
-`guidebook.py` is an interactive terminal guide included with TAS. Run it with:
-
-```bash
-python3 guidebook.py
-```
-
-It covers installation, all tools, contributing steps, and more — in English or Indonesian, with a pager so it works on any screen size.
-
----
-
-### What does `termux-build init` do?
-
-`termux-build init` auto-detects a GitHub repository and generates a complete `build.sh`. It handles metadata, build method detection, dependency scanning, SHA256 computation, and optional test builds.
-
----
-
-### What does `tasctl doctor` check?
-
-CPU architecture compatibility, Python and pip availability, Textual installation, curl availability, TAS install status, wrapper script integrity, and the presence of the `packages/` directory.
-
----
-
-### Is any data sent to a server?
-
-No. TAS is offline-first with zero telemetry. The only outbound connections are downloads of source code from URLs listed in `build.sh`, which you can inspect.
-
----
-
-### Where are packages installed?
-
-In the standard Termux prefix:
-
-```
-/data/data/com.termux/files/usr/
-```
-
----
+**How do I report a vulnerability?**
+Privately. See [Security Policy](Security-Policy).
 
 ## Contributing
 
-### How do I report a bug?
+**How do I add my tool?**
+[How to Upload a Package](How-to-Upload-a-Package). The [Package Scaffold Wizard](Package-Scaffold-Wizard) writes the `build.sh` for you.
 
-Open a [GitHub Issue](https://github.com/djunekz/termux-app-store/issues) using the Bug Report template.
+**Can I upload a compiled binary?**
+No. Only `build.sh` goes in the pull request.
 
----
+**Who decides what is accepted?**
+Maintainers, following the [Governance](Governance) rules and automated checks.
 
-### How do I request a new feature?
+## Other
 
-Open a [GitHub Issue](https://github.com/djunekz/termux-app-store/issues) using the Feature Request template.
+**Does it work offline?**
+The interface and a cached index do. Installing needs a network unless a verified `.deb` is already cached.
 
----
+**Which languages are the docs in?**
+The README exists in English, Indonesian, Thai, Japanese, Chinese and Vietnamese, and `tas guide --lang id` gives the manual in Indonesian.
 
-### Can I become a maintainer?
-
-Active contributions through PRs, reviews, and issue participation are the path to maintainer status. Contact @djunekz if interested.
-
----
-
-## See Also
-
-- [Troubleshooting](Troubleshooting)
-- [Contributing Guide](Contributing-Guide)
-- [Installation](Installation)
+**Still stuck?** [Troubleshooting](Troubleshooting) · [Getting Help](Getting-Help)

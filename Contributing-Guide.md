@@ -1,145 +1,54 @@
 # Contributing Guide
 
-How to contribute to Termux App Store.
+You can help by adding packages, fixing bugs, improving tools or writing documentation. Official text: [CONTRIBUTING.md](https://github.com/djunekz/termux-app-store/blob/master/CONTRIBUTING.md).
 
----
+## Ways to contribute
 
-## Ways to Contribute
-
-| Type | Who it suits |
+| I want to... | Start here |
 |---|---|
-| Add a new package | Developers with a Termux tool |
-| Report a bug | All users |
-| Fix a bug via PR | Developers |
-| Improve documentation | Anyone |
-| Review other PRs | Contributors familiar with the project |
-| Security audit | Security researchers |
-| Star and share the repo | Anyone |
+| Add a package | [How to Upload a Package](How-to-Upload-a-Package) |
+| Fix or improve a `build.sh` | [Build Script Reference](Build-Script-Reference) |
+| Change code, CI or tools | [Development Guide](Development-Guide) |
+| Improve docs | Edit this wiki or the repo docs |
+| Report a bug or idea | [Getting Help](Getting-Help) |
 
----
+## Principles
 
-## Before You Start
+1. **Automation first:** if it can be validated, validate it.
+2. **Reproducible:** builds must be deterministic.
+3. **Transparent:** no hidden logic or obfuscation.
+4. **Community first:** no breaking changes without discussion.
 
-1. Read the [Code of Conduct](Code-of-Conduct)
-2. Check [existing issues](https://github.com/djunekz/termux-app-store/issues) — it may already be in progress
-3. For significant changes, open an issue for discussion before coding
+## Package rules
 
----
+- Public source, open-source license, legal to distribute
+- Define the required metadata ([Package Structure](Package-Structure))
+- Do not download unverified prebuilt binaries
+- No hard-coded paths outside `$PREFIX`
+- No malware, backdoors or hidden behavior
+- Tools described as credential brute-forcing, denial of service, backdoor generation or tracking people without a stated defensive purpose are not accepted
 
-## Development Setup
+Run `./termux-build lint <pkg>` and `./termux-build check-pr <pkg>` before you push. CI rejects failing PRs.
 
-```bash
-git clone https://github.com/YOUR-USERNAME/termux-app-store
-cd termux-app-store
-apt-get install python git curl
-pip install textual
-python termux-app-store.py
-./termux-build doctor
+## Commit messages
+
+```text
+<type>: <short description>
 ```
 
----
+Types: `pkg`, `fix`, `ci`, `docs`, `refactor`, `chore`. Examples: `pkg: add ripgrep`, `fix: validate TERMUX_PKG_VERSION format`.
 
-## Contribution Flow
+## Pull requests
 
-```
-1. Fork the repo
-2. git checkout -b type/short-description
-3. Make changes
-4. Test changes
-5. git commit -m "type: description"
-6. git push origin your-branch
-7. Open a Pull Request
-```
+- CI passes locally, no unrelated changes, docs updated, clean history
+- Use a descriptive title (`pkg: add <name>`)
+- Breaking changes need an issue first, a clear mark in the PR and migration notes
+- New features and bug fixes need tests
 
----
+## Security
 
-## Branch Naming
+Do not submit malicious code. Report vulnerabilities privately ([Security Policy](Security-Policy)).
 
-```
-feat/feature-name         new feature
-fix/bug-name              bug fix
-docs/document-name        documentation changes
-pkg/package-name          add a new package
-update/package-v1.x       update package version
-refactor/component-name   code refactor
-```
+By contributing, you agree your work is licensed under the repository's license (MIT).
 
----
-
-## Commit Message Convention
-
-Format: `type: short description`
-
-```
-feat: add real-time search to TUI
-fix: fix crash when packages/ directory is empty
-docs: update README with usage examples
-pkg: add baxter v1.2.4
-update: baxter v1.2.4 -> v1.3.0
-refactor: extract metadata parser into its own module
-ci: add SHA256 validation to the workflow
-```
-
----
-
-## Pull Request Checklists
-
-### New Package
-
-- Folder `packages/package-name/` created
-- `build.sh` fills in all required fields
-- SHA256 verified
-- `./termux-build lint` passes
-- `./termux-build check-pr` passes
-- Tested locally
-
-### Bug Fix
-
-- Clear description of the fix
-- Reference to issue if applicable: `Fixes #123`
-- Tested
-- No breaking changes
-
-### New Feature
-
-- Prior issue or discussion exists
-- Documentation updated if needed
-- Manually tested
-
----
-
-## Code Style
-
-### Python (TUI/Core)
-
-- Follow PEP 8
-- Use type hints
-- Docstrings for public functions
-- Descriptive variable names
-
-### Bash (build scripts)
-
-- `set -e` (or `set -uo pipefail`) at the top
-- Quote all variables: `"$VAR"` not `$VAR`
-- Descriptive function names
-- Comments for complex sections
-- Use `apt-get` instead of `apt` in scripts
-
----
-
-## Review Process
-
-1. CI runs automatically within minutes
-2. Maintainer reviews within 1 to 3 days
-3. Address review comments and push again
-4. After approval — merge
-
-To speed up review: keep PRs small and focused, write a clear description, ensure all CI checks are green, and respond to review comments promptly.
-
----
-
-## See Also
-
-- [How to Upload a Package](How-to-Upload-a-Package)
-- [Code of Conduct](Code-of-Conduct)
-- [Governance](Governance)
+Related: [Code of Conduct](Code-of-Conduct) · [Governance](Governance)

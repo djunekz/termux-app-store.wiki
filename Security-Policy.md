@@ -1,32 +1,30 @@
 # Security Policy
 
-A summary of how Termux App Store handles security. The authoritative text is [SECURITY.md](https://github.com/djunekz/termux-app-store/blob/master/SECURITY.md) in the repository.
+Termux App Store builds and distributes software, so supply-chain integrity matters. This page summarizes the official [SECURITY.md](https://github.com/djunekz/termux-app-store/blob/master/SECURITY.md).
 
----
+## Report a vulnerability
 
-## Reporting a Vulnerability
+> [!WARNING]
+> **Never report a security issue in a public GitHub issue.**
 
-> [!IMPORTANT]
-> Do **not** report security issues in public GitHub issues.
+- **Preferred:** a private [GitHub Security Advisory](https://github.com/djunekz/termux-app-store/security/advisories/new)
+- **Or email:** gab288.gab288@passinbox.com
 
-| Channel | How |
+Include a description, affected parts, steps to reproduce, impact and any idea for a fix.
+
+| We aim to | Within |
 |---|---|
-| Preferred | [Private GitHub Security Advisory](https://github.com/djunekz/termux-app-store/security/advisories/new) |
-| Alternative | gab288.gab288@passinbox.com |
+| Acknowledge your report | 72 hours |
+| Give an initial assessment | 7 days |
+| Fix | As soon as reasonably possible |
 
-Please include a description, the affected component, steps to reproduce, the potential impact and a suggested fix if you have one.
+Reports are handled privately and disclosed only after a fix. Reporters are credited unless they prefer to stay anonymous.
 
----
+## Supported versions
 
-## Supported Versions
+Security fixes go to the `master` branch and the latest stable release.
 
-Security fixes apply to the `master` branch and the latest stable release. Older versions may not receive fixes.
-
----
-
-## APT Repository Signing Key
-
-The APT repository at `https://djunekz.github.io/termux-app-store` is signed. `InRelease` and `Release.gpg` are produced by CI, and clients verify them with `signed-by`.
+## APT signing key
 
 | | |
 |---|---|
@@ -35,42 +33,31 @@ The APT repository at `https://djunekz.github.io/termux-app-store` is signed. `I
 | Primary key ID | `05D70CDBB6D80295` |
 | Fingerprint | `D391 34A1 7771 7A5B EBEE AE71 05D7 0CDB B6D8 0295` |
 
-For copy and paste:
+The installers accept only a key with exactly this fingerprint. Never add the repository with `[trusted=yes]`. See [APT Repository](APT-Repository).
 
-```text
-D39134A177717A5BEBEEAE7105D70CDBB6D80295
-```
+## What is protected
 
-The fingerprint is pinned in `install-repo.py`, `tasctl` and `doctor.py`. The installers accept only a single primary key with exactly this fingerprint, so a replaced key file on the download host is rejected. Never use `[trusted=yes]`. A new key is introduced only through a reviewed commit that updates the pinned fingerprint and this table.
+- SHA256 checks on binaries, recipes and scripts ([SHA256 Verification](SHA256-Verification))
+- The installers verify that the source is `djunekz/termux-app-store`
+- Automated linting, CI validation and CodeQL
+- A signed APT repository
 
----
+## In and out of scope
 
-## What the Project Does
+| In scope | Out of scope |
+|---|---|
+| Malicious code in a submission | Bugs in third-party software that a package installs |
+| Build script abuse | User misconfiguration |
+| CI pipeline manipulation | Unsupported forks or modified environments |
+| Data exfiltration | |
+| SHA256 or integrity bypass | |
+| Installer or updater hijacking | |
 
-- Requires a trusted SHA256 checksum before any binary is installed ([SHA256 Verification](SHA256-Verification)).
-- Checks package recipes against `recipe_sha256` in the index.
-- Validates package names, versions and architectures before using them in paths and URLs.
-- Runs CodeQL, linting, type checks and tests in CI.
-- Uses minimal workflow permissions and passes untrusted values through `env:`.
-- Verifies that an installation comes from the official repository.
-- Removed packages from the catalog whose stated purpose was offensive only, such as credential brute-forcing, DDoS tools, backdoor generation and tracking.
+## Staying safe as a user
 
-## What It Does Not Do
+- Install only from the official sources
+- Read a package's `build.sh` first
+- Keep the app and your packages updated
+- Do not set the `ALLOW_UNVERIFIED` variables unless you have reviewed the file
 
-- It does not sign individual packages. SHA256 is an integrity check, not a publisher signature.
-- It does not guarantee that a community tool is safe. Packages come from the community and are reviewed in pull requests.
-
----
-
-## Trust Model
-
-Trust is built through transparent contributions, reviewable changes, automated validation and consistent community behavior. As a user:
-
-1. Read the `build.sh` of a package before installing it.
-2. Prefer packages with a clear upstream project and license.
-3. Keep the app updated with `termux-app-store update`.
-4. Report anything suspicious through the private channels above.
-
----
-
-Related: [SHA256 Verification](SHA256-Verification) · [Privacy Policy](Privacy-Policy) · [Contributing Guide](Contributing-Guide)
+Related: [Privacy Policy](Privacy-Policy) · [Governance](Governance)

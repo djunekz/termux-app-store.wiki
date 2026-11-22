@@ -1,205 +1,106 @@
 # termux-build Tool
 
-Complete guide to `termux-build` — the read-only validation and package creation tool.
-
----
-
-## What is termux-build?
-
-`termux-build` is a helper tool for contributors, reviewers, maintainers, and CI pipelines. It validates, lints, and helps create packages.
-
-Core principle:
-
-| | |
-|---|---|
-| Does not modify files | Yes |
-| Does not auto-build | Yes |
-| Does not upload to GitHub | Yes |
-| Reads and validates only | Yes |
-| Safe to run at any time | Yes |
-
----
-
-## Location
+`termux-build` is the contributor's toolbox. It lives in the repository root (`./termux-build`) and helps you create, check and understand `build.sh` files.
 
 ```bash
-./termux-build       # from the termux-app-store root
-termux-build         # if installed in PATH
+./termux-build <command> [arguments]
 ```
-
----
 
 ## Commands
 
-### `init` — Auto-generate build.sh from a GitHub Repo
+| Command | Short | What it does |
+|---|---|---|
+| `create <name>` | `-c` | Make `packages/<name>/build.sh` from the template |
+| `init <repo-url>` | `-i` | Automatically create (and build) a package from a GitHub repository |
+| `create-index <name>` | `-ci` | Write a small `index.json` inside the package folder |
+| `lint <name \| path \| all>` | `-l` | Validate `build.sh` |
+| `check-pr <name>` | `-pr` | Run the PR validation for a package |
+| `doctor` | `-d` | Check your build tools |
+| `suggest <name>` | `-s` | Suggest improvements |
+| `explain <name>` | `-e` | Explain a package in plain words |
+| `template` | `-t` | Print the `build.sh` template |
+| `guide` | `-g` | Show the guide |
 
-The most powerful command. Detects everything about a repository and generates a complete `build.sh`.
-
-```bash
-./termux-build init https://github.com/user/repo
-```
-
-What it does automatically:
-- Fetches GitHub metadata (name, description, license, language)
-- Downloads the source archive
-- Detects build method: `python-script`, `pip`, `shell`, `cargo`, `go`, `npm`, and more
-- Detects the main entrypoint file
-- Detects installer scripts (`install_Termux.sh`, `install.sh`, etc.)
-- Scans Python imports, `requirements.txt`, and shell dependencies
-- Flags incompatible dependencies (e.g. tools requiring X11)
-- Computes SHA256 checksum
-- Generates a complete `build.sh`
-- Optionally runs a test build and installs a `.deb` package
-
-After generating, you can run the test build interactively or skip it.
+Which commands change files: `create`, `init` and `create-index` write files. The rest only read and report.
 
 ---
 
-### `create` — Create a New Package Folder
-
-Creates a new package folder with an empty `build.sh`.
+## `create`
 
 ```bash
 ./termux-build create my-tool
-# Creates: packages/my-tool/build.sh
 ```
 
----
+Name rule: lowercase letters, digits, `.`, `_`, `+`, `-`. It copies `template/build.sh` into `packages/my-tool/` for you to fill in. It will not overwrite an existing package.
 
-### `lint` — Validate a build.sh
-
-Checks all required fields and their format.
+## `lint`
 
 ```bash
-./termux-build lint packages/baxter
-./termux-build lint baxter
+./termux-build lint my-tool            # by name
+./termux-build lint packages/my-tool   # by path
+./termux-build lint all                # every package
 ```
 
-Checks performed:
-- All required fields are present and non-empty
-- `TERMUX_PKG_VERSION` starts with a digit
-- `TERMUX_PKG_SHA256` is 64 hex characters
-- `TERMUX_PKG_SRCURL` is accessible
-- `TERMUX_PKG_LICENSE` is a recognized identifier
-- `TERMUX_PKG_MAINTAINER` follows the `@username` format
+It checks that the 7 required variables are present and not empty, flags `sudo` (error), and warns about `dpkg -i` and `apt install` inside the recipe. It also **downloads the source and verifies the SHA256**, so it needs internet.
 
-Exit code `0` means all checks passed. Exit code `1` means errors were found.
-
----
-
-### `check-pr` — Validate Pull Request Readiness
-
-Performs a full set of checks before submitting a PR.
+## `check-pr`
 
 ```bash
-./termux-build check-pr baxter
-./termux-build check-pr packages/baxter
+./termux-build check-pr my-tool
 ```
 
-Additional checks beyond `lint`:
-- SHA256 matches the actual downloaded file
-- Package name follows naming rules (lowercase, hyphens)
-- No conflicts with existing packages
+Runs the same validator that the pull request checker uses, so you see problems before you push.
 
----
-
-### `doctor` — Check the Build Environment
-
-Verifies that the local environment is ready for development and builds.
+## `doctor`
 
 ```bash
 ./termux-build doctor
 ```
 
-Checks: Termux, Python, pip, git, curl, sha256sum, `packages/`, `template/`, `build-package.sh`.
+Checks you have what building needs: `pkg`, `dpkg-deb`, `curl`, `git`, a supported CPU and `$PREFIX`. Not to be confused with [`tas doctor`](Doctor-Guide).
 
----
-
-### `suggest` — Get Improvement Suggestions
-
-Provides non-blocking suggestions to improve package quality.
+## `suggest`
 
 ```bash
-./termux-build suggest baxter
+./termux-build suggest my-tool
 ```
 
-Examples: missing `TERMUX_PKG_DEPENDS`, missing `README.md`, `SRCURL` not pointing to a tagged release.
+Points out missing variables and descriptions or homepages that are too short.
 
----
-
-### `explain` — Show Package Details
-
-Displays a full summary of a package.
+## `explain`
 
 ```bash
-./termux-build explain baxter
+./termux-build explain my-tool
 ```
 
----
+Describes in plain words what a recipe does. Great for reviewing someone else's package before you install it.
 
-### `template` — Generate a build.sh Template
+## `init`
+
+```bash
+./termux-build init https://github.com/user/repo
+```
+
+An all-in-one helper that reads a GitHub repository, writes a package and builds it as a `.deb`.
+
+## `template`
 
 ```bash
 ./termux-build template
-./termux-build template my-package
 ```
+
+Prints the skeleton `build.sh`.
 
 ---
 
-### `guide` — Show the Contribution Guide
+## Typical contributor flow
 
 ```bash
-./termux-build guide
-```
-
----
-
-## Recommended Workflow
-
-```bash
-# 1. Check the environment
-./termux-build doctor
-
-# 2. Auto-generate from GitHub (easiest path)
-./termux-build init https://github.com/user/repo
-
-# --- or create manually ---
-
-# 2. Create from template
-./termux-build create my-tool
-
-# 3. Edit build.sh
+./termux-build create my-tool       # or: python3 pkg-scaffold.py my-tool
 nano packages/my-tool/build.sh
-
-# 4. Lint
 ./termux-build lint my-tool
-
-# 5. Review suggestions
 ./termux-build suggest my-tool
-
-# 6. Check PR readiness
 ./termux-build check-pr my-tool
-
-# 7. Commit, push, open PR
 ```
 
----
-
-## CI/CD Usage
-
-```yaml
-- name: Validate packages
-  run: |
-    ./termux-build lint ${{ env.CHANGED_PACKAGE }}
-    ./termux-build check-pr ${{ env.CHANGED_PACKAGE }}
-```
-
-Exit codes: `0` = pass, `1` = errors found.
-
----
-
-## See Also
-
-- [Package Structure](Package-Structure)
-- [How to Upload a Package](How-to-Upload-a-Package)
-- [Build Script Reference](Build-Script-Reference)
+Related: [Package Scaffold Wizard](Package-Scaffold-Wizard) · [Build Tester](Build-Tester) · [How to Upload a Package](How-to-Upload-a-Package)

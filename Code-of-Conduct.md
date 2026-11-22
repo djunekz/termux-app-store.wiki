@@ -1,50 +1,37 @@
-# 📜 Code of Conduct
+# Code of Conduct
 
-Aturan dan standar komunitas Termux App Store.
+Our community should be welcoming to everyone. Official text: [CODE_OF_CONDUCT.md](https://github.com/djunekz/termux-app-store/blob/master/CODE_OF_CONDUCT.md), adapted from the [Contributor Covenant](https://www.contributor-covenant.org) v2.1.
 
----
+## Our pledge
 
-## Komitmen Kami
+A harassment-free experience for everyone, regardless of age, body size, disability, ethnicity, sex characteristics, gender identity and expression, experience, education, socio-economic status, nationality, appearance, race, religion, or sexual identity and orientation.
 
-Kami berkomitmen untuk menjaga komunitas yang **terbuka, ramah, dan inklusif** bagi semua orang tanpa memandang latar belakang, pengalaman, atau identitas.
+## Do
 
----
+- Be respectful and considerate
+- Use welcoming, inclusive language
+- Accept constructive criticism
+- Focus on what is best for the community
+- Show empathy
 
-## Standar Perilaku
+## Do not
 
-**Yang diharapkan:**
-- Bahasa yang ramah dan inklusif
-- Menghormati sudut pandang dan pengalaman berbeda
-- Menerima kritik konstruktif dengan baik
-- Fokus pada yang terbaik untuk komunitas
+- Harass, intimidate or discriminate
+- Troll, insult or make derogatory comments
+- Publish others' private information without consent
+- Make personal or political attacks
+- Disrupt discussions repeatedly
 
-**Yang tidak diterima:**
-- Bahasa atau gambar yang bersifat seksual atau menyerang
-- Trolling, komentar menghina, atau serangan personal
-- Harassment dalam bentuk apapun
-- Membagikan informasi privat orang lain tanpa izin
+## Where it applies
 
----
+Issues, pull requests, discussions, commit messages and any official communication channel of the project.
 
-## Lingkup
+## Enforcement
 
-Berlaku di semua ruang komunitas: GitHub Issues, PR, Discussions, dan media sosial saat mewakili proyek.
+Maintainers may remove, edit or reject contributions, and may respond with a **warning**, a **temporary restriction** or a **permanent ban**, proportional to the violation.
 
----
+## Reporting
 
-## Melaporkan Pelanggaran
+Report unacceptable behavior privately to the maintainers (for example via [@djunekz](https://github.com/djunekz)). Reports are handled with discretion. Retaliation against reporters is not allowed.
 
-Laporkan pelanggaran ke maintainer via:
-- GitHub: [@djunekz](https://github.com/djunekz)
-
-Semua laporan akan ditindaklanjuti secara konfidensial.
-
----
-
-## Konsekuensi
-
-Pelanggaran dapat mengakibatkan teguran, ban sementara, atau ban permanen dari komunitas.
-
----
-
-*Berdasarkan [Contributor Covenant](https://www.contributor-covenant.org/) v2.1*
+Related: [Governance](Governance) · [Contributing Guide](Contributing-Guide)

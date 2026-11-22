@@ -1,188 +1,131 @@
 # How to Upload a Package
 
-Step-by-step guide to adding your tool to Termux App Store.
+Add your tool to the store in ten steps. You need a GitHub account and a tool whose source code is public.
+
+> [!TIP]
+> Never contributed before? That is fine. Use the [Package Scaffold Wizard](Package-Scaffold-Wizard) to write `build.sh` by answering questions, then run the checks in step 6.
 
 ---
 
-## Why Upload?
+## Before you start
 
-- Your tool becomes installable by all Termux users
-- Updates require only changing `VERSION` and `SHA256` in `build.sh`
-- Your tool appears in the TUI with automatic status badges
-- Contributions are reviewed and improve the community ecosystem
+Your tool must:
 
----
+- have **public source code** and a clear **open-source license**
+- be **legal to distribute**
+- run in Termux
+- not be malware, a backdoor, or a tool whose stated purpose is harming others
 
-## Overview
-
-```
-Fork repo -> Create package folder -> Write build.sh
-     |
-Validate -> Commit and push -> Open Pull Request
-     |
-Review -> Merge -> Package is live
-```
+Packages described as credential brute-forcing, denial of service, backdoor generation or tracking people without a stated defensive purpose are not accepted. See [Contributing Guide](Contributing-Guide).
 
 ---
 
-## Step 1 — Fork the Repository
+## 1. Fork the repository
 
-Visit [github.com/djunekz/termux-app-store](https://github.com/djunekz/termux-app-store) and click Fork.
+Open <https://github.com/djunekz/termux-app-store>, click **Fork** and keep the name `termux-app-store`.
+
+## 2. Clone your fork
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/termux-app-store
+git clone --depth 1 --single-branch --branch master https://github.com/YOUR_USERNAME/termux-app-store.git
 cd termux-app-store
 ```
 
----
-
-## Step 2 — Create a New Branch
+## 3. Create a branch
 
 ```bash
-git checkout -b add-my-tool
+git checkout -b my-tool
 ```
 
----
+## 4. Create the package folder
 
-## Step 3 — Create the Package Folder
-
-```bash
-mkdir -p packages/my-tool
+```text
+packages/my-tool/
+        └── build.sh
 ```
 
-Naming rules:
-- All lowercase
-- Use hyphens `-`, not underscores
-- No spaces
-- Must not start with a digit
-- Must be unique in the `packages/` folder
+If you use the wizard in step 5, it creates the folder for you.
 
----
+## 5. Write `build.sh`
 
-## Step 4 — Generate or Write build.sh
+Pick one:
 
-**Option A — Auto-generate (recommended)**
+| Way | Command |
+|---|---|
+| **Wizard** (recommended) | `python3 pkg-scaffold.py my-tool` |
+| Wizard with GitHub prefill | `python3 pkg-scaffold.py --from https://github.com/user/repo` |
+| Generated skeleton | `./termux-build create my-tool` |
+| Copy the template | `cp template/build.sh packages/my-tool/build.sh` |
 
-```bash
-./termux-build init https://github.com/user/my-tool
-```
-
-This detects everything and writes `build.sh` automatically.
-
-**Option B — Generate template**
-
-```bash
-./termux-build create my-tool
-nano packages/my-tool/build.sh
-```
-
-**Option C — Copy template manually**
-
-```bash
-cp template/build.sh packages/my-tool/build.sh
-nano packages/my-tool/build.sh
-```
-
-Fill in all required fields:
+The seven required fields:
 
 ```bash
 TERMUX_PKG_HOMEPAGE=https://github.com/user/my-tool
-TERMUX_PKG_DESCRIPTION="Short description of my tool"
+TERMUX_PKG_DESCRIPTION="One clear sentence about what it does"
 TERMUX_PKG_LICENSE="MIT"
-TERMUX_PKG_MAINTAINER="@your-github-username"
+TERMUX_PKG_MAINTAINER="@your-github-name"
 TERMUX_PKG_VERSION=1.0.0
 TERMUX_PKG_SRCURL=https://github.com/user/my-tool/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz
-TERMUX_PKG_SHA256=<sha256-hash>
+TERMUX_PKG_SHA256=<64 hex characters>
 ```
 
----
-
-## Step 5 — Get the SHA256
+Get the checksum with:
 
 ```bash
-curl -L "https://github.com/user/my-tool/archive/refs/tags/v1.0.0.tar.gz" -o source.tar.gz
-sha256sum source.tar.gz
+curl -fsSL <SRCURL> | sha256sum
 ```
 
-Copy the hash into `TERMUX_PKG_SHA256`.
+Then add dependencies and an install function if needed. Full details and copy-paste recipes: [Build Script Reference](Build-Script-Reference).
 
----
-
-## Step 6 — Validate
-
-All three checks must pass before submitting:
+## 6. Check your work
 
 ```bash
-./termux-build lint packages/my-tool
+./termux-build lint my-tool
+./termux-build doctor
 ./termux-build check-pr my-tool
-./termux-build suggest my-tool
+python3 build-tester.py my-tool --deep
 ```
 
----
+Fix every error before moving on. See [termux-build Tool](termux-build-Tool) and [Build Tester](Build-Tester).
 
-## Step 7 — Commit and Push
+## 7. Test the install
+
+If you can, build it for real on your device:
 
 ```bash
-git add packages/my-tool/
-git commit -m "pkg: add my-tool v1.0.0"
-git push origin add-my-tool
+./build-package.sh my-tool
 ```
 
----
+See [Build System](Build-System).
 
-## Step 8 — Open a Pull Request
-
-1. Open your fork on GitHub
-2. Click **Compare & pull request**
-3. Title: `pkg: add my-tool v1.0.0`
-4. Fill in the PR description:
-   - What the tool does
-   - Upstream source URL
-   - How to test
-
----
-
-## Step 9 — Review Process
-
-1. CI runs `./termux-build check-pr` automatically
-2. A maintainer reviews within a few days
-3. Address any requested changes, then push again
-4. After approval — merge — your package is live
-
----
-
-## Updating a Package
-
-When a new version is released:
+## 8. Commit and push
 
 ```bash
-git checkout -b update-my-tool-v1.1.0
-nano packages/my-tool/build.sh
-# Change TERMUX_PKG_VERSION and TERMUX_PKG_SHA256
-
-./termux-build lint packages/my-tool
-git add packages/my-tool/build.sh
-git commit -m "pkg: my-tool v1.0.0 -> v1.1.0"
-git push origin update-my-tool-v1.1.0
+git add packages/my-tool
+git commit -m "New package: my-tool"
+git push origin my-tool
 ```
 
----
+## 9. Open a pull request
 
-## What Is Not Allowed
+On GitHub click **Compare & pull request**. The template asks for the tool name, directory, description, category, source URL and license, and has a short checklist. Say what the tool does, where the source is and how you tested it.
 
-| Prohibited | Reason |
-|---|---|
-| Malware or backdoors | User safety |
-| Pre-compiled binaries in `packages/` | Must be source-based |
-| Missing `TERMUX_PKG_SHA256` | Security |
-| Hardcoded paths outside `$PREFIX` | Portability |
-| Tools that violate laws | Community policy |
+An automatic checker (PR Package Checker) validates changed packages and posts a report on your PR. See [CI and Automation](CI-and-Automation).
+
+## 10. Respond to review
+
+A maintainer may ask for changes. Edit, commit and push again. The PR updates by itself.
 
 ---
 
-## See Also
+## What happens after it is merged
 
-- [Package Structure](Package-Structure)
-- [Build Script Reference](Build-Script-Reference)
-- [termux-build Tool](termux-build-Tool)
-- [Contributing Guide](Contributing-Guide)
+The index is rebuilt, the package is built as a `.deb` for each CPU and published to the mirrors and the APT repository. See [Binary Release](Binary-Release). When a new upstream version appears, an automation job can propose the update for you. See [CI and Automation](CI-and-Automation).
+
+## Important
+
+- `termux-build lint`, `doctor`, `check-pr` and `explain` only read and report. `create`, `init` and `create-index` write files.
+- Do not upload binaries built on your machine. Only `build.sh` goes in the PR.
+- The source must be the official upstream.
+
+Related: [Package Structure](Package-Structure) · [Contributing Guide](Contributing-Guide)

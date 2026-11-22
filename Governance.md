@@ -1,65 +1,31 @@
-# ⚖️ Governance
+# Governance
 
-Struktur keputusan dan tata kelola proyek Termux App Store.
+How decisions are made. Official text: [GOVERNANCE.md](https://github.com/djunekz/termux-app-store/blob/master/GOVERNANCE.md).
 
----
+Termux App Store is community-driven infrastructure for building, validating and distributing Termux packages. It is a foundation layer, not a general-purpose app store.
 
-## Struktur
+## Roles
 
-| Peran | Tanggung Jawab |
+| Role | Does |
 |---|---|
-| **Lead Maintainer** | Keputusan akhir, arah proyek, merge PR |
-| **Maintainer** | Review PR, triage issue, moderasi komunitas |
-| **Contributor** | Submit PR, laporkan bug, tambah package |
-| **User** | Pengguna, feedback, laporan bug |
+| **Project Lead** ([@djunekz](https://github.com/djunekz)) | Sets direction, has the final say when there is no consensus, oversees releases |
+| **Maintainers** | Review PRs, enforce standards, manage CI, triage issues. Do not act alone on breaking changes |
+| **Contributors** | Submit PRs, report issues, propose features, improve docs |
 
----
+## How changes are made
 
-## Lead Maintainer
+| Kind | Process |
+|---|---|
+| Normal (bug fixes, package updates, docs) | Review and merge by maintainers |
+| Significant (CI, tooling behavior, policy, refactors) | Issue or discussion, maintainer review, Project Lead approval if needed |
+| Breaking | Proposed in an issue with rationale and migration guidance. Final approval by the Project Lead |
 
-**Djunekz** — [github.com/djunekz](https://github.com/djunekz)
+## Packages
 
----
+Packages must follow the packaging standards and pass automated validation. A package that fails CI may be rejected or reverted. Malicious or low-quality packages are removed immediately.
 
-## Proses Keputusan
+## Maintainers
 
-### Perubahan Kecil (Bug fix, Package update)
-- 1 review dari maintainer → Merge
+New maintainers are chosen for consistent, high-quality contributions and approved by the Project Lead. Maintainers can be removed for inactivity, rule violations or loss of trust.
 
-### Perubahan Sedang (Fitur baru, Refactor)
-- Diskusi di issue terlebih dahulu
-- 1 approval dari Lead Maintainer → Merge
-
-### Perubahan Besar (Breaking change, Arsitektur)
-- RFC (Request for Comments) di Discussions
-- Periode diskusi minimum 7 hari
-- Keputusan oleh Lead Maintainer
-
----
-
-## Package Review Criteria
-
-Package diterima jika:
-- ✅ Semua field `build.sh` lengkap dan valid
-- ✅ SHA256 terverifikasi
-- ✅ CI check PASS
-- ✅ Bukan duplikat dari package yang sudah ada
-- ✅ Tidak melanggar hukum atau kebijakan komunitas
-- ✅ Source code dapat diaudit publik
-
----
-
-## Menjadi Maintainer
-
-Kontributor aktif bisa dipertimbangkan menjadi maintainer. Kriteria:
-- Kontribusi konsisten selama minimal 3 bulan
-- PR yang dikirim berkualitas tinggi
-- Aktif mereview PR orang lain
-- Menunjukkan pemahaman terhadap filosofi proyek
-
----
-
-## Lihat Juga
-
-- [Contributing Guide](Contributing-Guide)
-- [Code of Conduct](Code-of-Conduct)
+Related: [Contributing Guide](Contributing-Guide) · [Code of Conduct](Code-of-Conduct) · [Security Policy](Security-Policy)

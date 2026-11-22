@@ -1,104 +1,122 @@
 # Termux App Store Wiki
 
-**Termux App Store** is a TUI and CLI package manager for [Termux](https://github.com/termux/termux-app) on Android. Browse community tools, install pre-built `.deb` packages that are checked against a SHA256 checksum, or build them from source with a `build.sh` recipe. No root, no account, no telemetry.
+**Termux App Store** is a package manager for [Termux](https://github.com/termux/termux-app) on Android. It has a full-screen interface (TUI) and normal commands (CLI). You can browse community tools, install them in seconds from pre-built `.deb` files, or build them from source. No root, no account, no telemetry.
 
 > [!NOTE]
-> This wiki applies to **v0.9.1 and later**. Termux App Store is an independent project and is not affiliated with the official Termux project.
+> This wiki matches **v0.12.6** and the changes after it. Termux App Store is an independent project and is not affiliated with the official Termux project.
 
 ---
 
-## Start Here
+## New here? Start with these three pages
 
 | I want to... | Go to |
 |---|---|
 | Install the app | [Installation](Installation) |
-| Try it in a few minutes | [Quick Start](Quick-Start) |
-| Look up a command | [CLI Reference](CLI-Reference) |
-| Install, update or remove packages | [Package Management](Package-Management) |
-| Add my own tool to the store | [How to Upload a Package](How-to-Upload-a-Package) |
-| Fix a problem | [Troubleshooting](Troubleshooting) |
-| Understand how downloads are verified | [SHA256 Verification](SHA256-Verification) |
+| Install my first package in five minutes | [Quick Start](Quick-Start) |
+| Understand the words used in this wiki | [Glossary](Glossary) |
 
----
-
-## Install in Three Lines
+## Install in three lines
 
 ```bash
 pkg install python
 pip install termux-app-store
-termux-app-store
+tas
 ```
 
-`tas` is a shorthand for `termux-app-store`. Other install methods are described in [Installation](Installation).
+`tas` is a short name for `termux-app-store`. Run it with no arguments to open the interface, or with a command such as `tas list`.
 
 ---
 
-## How an Install Works
+## Find what you need
+
+| I want to... | Go to |
+|---|---|
+| Use the interactive interface | [TUI Guide](TUI-Guide) |
+| Look up a command | [CLI Reference](CLI-Reference) |
+| Install, upgrade or remove packages | [Package Management](Package-Management) |
+| See which packages exist | [Package Catalog](Package-Catalog) |
+| Check my setup or repair a broken package | [Doctor Guide](Doctor-Guide) |
+| Fix an error | [Troubleshooting](Troubleshooting) |
+| Add my own tool to the store | [How to Upload a Package](How-to-Upload-a-Package) |
+| Know how downloads are verified | [SHA256 Verification](SHA256-Verification) |
+| Ask for help | [Getting Help](Getting-Help) |
+
+---
+
+## How an install works
 
 ```text
-termux-app-store install <package>
-        |
-        v
-  cached .deb?  --yes-->  verify SHA256  -->  dpkg -i
-        | no
-        v
-  download from the fastest mirror
-  (Cloudflare CDN, GitHub Pages, jsDelivr)
-        |
-        v
-  verify SHA256 for your CPU architecture  -->  cache for 7 days  -->  dpkg -i
+tas install <package>
+      |
+      v
+ cached .deb?  --yes-->  verify SHA256  -->  dpkg -i
+      | no
+      v
+ pick the fastest mirror (Cloudflare, GitHub Pages, jsDelivr)
+      |
+      v
+ download .deb  -->  verify SHA256 for your CPU  -->  cache 7 days  -->  dpkg -i
+      |
+      v
+ no verified binary?  -->  build from source with the package's build.sh
 ```
 
-If no verified binary exists for your package and architecture, or you ask for it with `fix-install`, the package is built from source using its `build.sh`. See [Package Management](Package-Management).
+Details: [Package Management](Package-Management).
 
 ---
 
-## All Pages
+## All pages
 
-### Getting Started
-
+### Getting started
 | Page | What it covers |
 |---|---|
-| [Installation](Installation) | Requirements, three install methods, file locations |
-| [Quick Start](Quick-Start) | First steps in five minutes |
+| [Installation](Installation) | Requirements, three install methods, where files go |
+| [Quick Start](Quick-Start) | First steps |
+| [Glossary](Glossary) | Plain-language explanations of terms |
 | [Uninstallation](Uninstallation) | Remove the app, the APT repository and the cache |
 
-### Using It
-
+### Using the app
 | Page | What it covers |
 |---|---|
-| [TUI Guide](TUI-Guide) | The interactive interface |
-| [CLI Reference](CLI-Reference) | Every command, alias and environment variable |
-| [Package Management](Package-Management) | Install, upgrade, uninstall, cache and mirrors |
+| [TUI Guide](TUI-Guide) | Buttons, keys, dialogs, history, shortcuts |
+| [CLI Reference](CLI-Reference) | Every command and alias |
+| [Package Management](Package-Management) | Install, upgrade, remove, mirrors, cache |
+| [Package Catalog](Package-Catalog) | The packages available today |
+| [Doctor Guide](Doctor-Guide) | `tas doctor` checks and fixes |
+| [Guidebook](Guidebook) | The built-in `tas guide` manual |
+| [APT Repository](APT-Repository) | Install packages with plain `pkg install` |
+| [Environment Variables](Environment-Variables) | Every setting you can override |
+| [Files and Cache](Files-and-Cache) | What is stored where |
+| [Accessibility](Accessibility) | What works, what does not, tips |
 
-### Packages and Contributing
-
+### Contributing a package
 | Page | What it covers |
 |---|---|
-| [Package Structure](Package-Structure) | What every package must contain |
-| [How to Upload a Package](How-to-Upload-a-Package) | Submit your tool |
-| [Build Script Reference](Build-Script-Reference) | `build.sh` variables |
+| [How to Upload a Package](How-to-Upload-a-Package) | The full pull request walkthrough |
+| [Package Scaffold Wizard](Package-Scaffold-Wizard) | `pkg-scaffold.py`, write `build.sh` by answering questions |
+| [Package Structure](Package-Structure) | Folder layout and naming rules |
+| [Build Script Reference](Build-Script-Reference) | Every `build.sh` variable and hook, with recipes |
 | [termux-build Tool](termux-build-Tool) | Create, lint and review packages |
+| [Build Tester](Build-Tester) | `build-tester.py` dry-run checks |
 
-### Under the Hood
-
+### How it works inside
 | Page | What it covers |
 |---|---|
-| [Architecture Overview](Architecture-Overview) | Components, data flow and CI |
-| [Build System](Build-System) | How `build-package.sh` works |
-| [Binary Release](Binary-Release) | How pre-built packages are produced |
+| [Architecture Overview](Architecture-Overview) | Components and data flow |
+| [Build System](Build-System) | What `build-package.sh` does |
+| [Binary Release](Binary-Release) | How pre-built packages are made and published |
+| [CI and Automation](CI-and-Automation) | GitHub Actions workflows |
 | [tasctl Reference](tasctl-Reference) | The installation controller |
+| [Development Guide](Development-Guide) | Set up, test, lint, release |
 
-### Security and Privacy
-
+### Security and privacy
 | Page | What it covers |
 |---|---|
-| [Security Policy](Security-Policy) | Reporting, signing key and trust model |
+| [Security Policy](Security-Policy) | Reporting, signing key, trust model |
 | [SHA256 Verification](SHA256-Verification) | What is checked, and what is not |
 | [Privacy Policy](Privacy-Policy) | What the project collects (nothing) |
 
 ### Community
-
 | Page | What it covers |
 |---|---|
 | [Contributing Guide](Contributing-Guide) | How to contribute |
@@ -106,6 +124,7 @@ If no verified binary exists for your package and architecture, or you ask for i
 | [Governance](Governance) | How decisions are made |
 | [FAQ](FAQ) | Common questions |
 | [Troubleshooting](Troubleshooting) | Fix common problems |
+| [Getting Help](Getting-Help) | Where to ask, what to include |
 | [Changelog](Changelog) | Version history |
 
 ---
@@ -118,9 +137,7 @@ If no verified binary exists for your package and architecture, or you ask for i
 - **Private.** No account, no tracking, no telemetry.
 
 > [!IMPORTANT]
-> SHA256 detects corrupted or mismatched files. It is an integrity check, not a publisher signature, and it does not prove that a tool is safe. Read a package's `build.sh` before you install it.
-
----
+> SHA256 detects corrupted or mismatched files. It is an integrity check, not a publisher signature, and it does not prove a tool is safe. Read a package's `build.sh` before you install it.
 
 [Repository](https://github.com/djunekz/termux-app-store) · [Releases](https://github.com/djunekz/termux-app-store/releases) · [Issues](https://github.com/djunekz/termux-app-store/issues) · [Discussions](https://github.com/djunekz/termux-app-store/discussions) · [Sponsor](https://saweria.co/redHh)
 
